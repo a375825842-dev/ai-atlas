@@ -1,0 +1,2985 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 原理图谱 · 从 y=wx+b 到大模型与机器视觉 | Atlas of Intelligence</title>
+  <style>
+:root {
+  --background: #050811;
+  --card: #0c1222;
+  --card-elev: #131c33;
+  --border: #24314c;
+  --foreground: #f0f4fc;
+  --muted-foreground: #96a5c5;
+  --primary: #5cd8ff;
+  --primary-foreground: #051018;
+  --warm: #f8be62;
+  --rose: #fb7185;
+  --mint: #34e0a1;
+  --violet: #b694ff;
+  --panel-w: 368px;
+}
+html.light {
+  --background: #f5f1e8;
+  --card: #fcfaf4;
+  --card-elev: #f0eadc;
+  --border: #d5cbb8;
+  --foreground: #171512;
+  --muted-foreground: #615b4f;
+  --primary: #146c94;
+  --primary-foreground: #fffaf4;
+  --warm: #b96a0b;
+  --rose: #c4304a;
+  --mint: #0e825c;
+  --violet: #6c3eb5;
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--background); color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input, textarea { font-family: inherit; color: inherit; background: transparent; border: 0; margin: 0; padding: 0; }
+button { cursor: pointer; user-select: none; -webkit-user-select: none; }
+h1, h2, h3, p { margin: 0; }
+svg { display: block; }
+i { font-style: normal; }
+.serif { font-family: "Georgia", "Songti SC", "STSong", "Noto Serif CJK SC", "Times New Roman", serif; }
+.mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+
+.glass-panel {
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+}
+.glass-pill {
+  background: color-mix(in srgb, var(--card) 66%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--border) 66%, transparent);
+}
+.btn-active {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: var(--primary) !important;
+}
+
+/* Full-bleed Canvas */
+canvas#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.film-grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#curtain {
+  position: fixed; inset: 0; z-index: 19; pointer-events: none;
+  background: var(--background); opacity: 0; transition: opacity 0.28s ease;
+}
+
+/* Top Header */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px 6px; pointer-events: none;
+}
+header > * { pointer-events: auto; }
+.hdr-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brand-pill {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; max-width: 56vw;
+}
+.hdr-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0;
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.45); opacity: 0.45; } }
+.hdr-sep { width: 1px; height: 13px; background: var(--border); flex-shrink: 0; }
+.hdr-page { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hdr-center { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; }
+.mode-btn { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; transition: all 0.2s; }
+
+.hdr-right { display: flex; align-items: center; gap: 5px; position: relative; }
+.icon-btn {
+  height: 32px; min-width: 32px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  color: var(--muted-foreground); transition: all 0.2s; white-space: nowrap;
+}
+.icon-btn:hover { color: var(--foreground); }
+.eq-bar { display: inline-block; width: 2px; height: 4px; border-radius: 99px; background: currentColor; }
+.speaking .eq-bar:nth-child(1) { animation: eqBar 0.7s ease-in-out infinite; }
+.speaking .eq-bar:nth-child(2) { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+.speaking .eq-bar:nth-child(3) { animation: eqBar 0.8s ease-in-out 0.28s infinite; }
+@keyframes eqBar { 0%,100% { height: 4px; } 50% { height: 12px; } }
+
+/* Voice popover */
+#voice-panel {
+  position: absolute; top: 42px; right: 0; width: 268px; padding: 14px; border-radius: 16px;
+  display: flex; flex-direction: column; gap: 10px; font-size: 12px; z-index: 60;
+}
+#voice-panel select {
+  width: 100%; background: var(--background); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none;
+}
+
+/* Left Lesson Card — non-overlapping editorial column! */
+#lesson-panel {
+  position: fixed; left: 16px; top: 60px; bottom: 84px; width: var(--panel-w); z-index: 25;
+  border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 11px;
+  overflow-y: auto; scrollbar-width: thin;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+#lesson-panel::-webkit-scrollbar { width: 4px; }
+#lesson-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+#lesson-panel.collapsed { transform: translateX(calc(-100% - 28px)); opacity: 0; pointer-events: none; }
+
+.lp-kicker { font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--primary); }
+.lp-title { font-size: 23px; font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; }
+.lp-summary { font-size: 13px; line-height: 1.62; color: var(--foreground); }
+.lp-analogy {
+  font-size: 12.5px; line-height: 1.6; color: var(--muted-foreground);
+  padding: 9px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--background) 54%, transparent);
+  border-left: 2.5px solid var(--warm);
+}
+
+/* 3-Layer Formula Translator */
+.formula-box {
+  border-radius: 14px; padding: 11px 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 62%, transparent);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.formula-label { font-size: 11px; letter-spacing: 0.1em; color: var(--muted-foreground); display: flex; justify-content: space-between; align-items: center; }
+.formula-expr { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 14.5px; line-height: 1.5; }
+.sym-tok {
+  display: inline-block; padding: 1px 6px; border-radius: 7px; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.18s; font-weight: 600;
+}
+.sym-tok:hover, .sym-tok.active { border-color: currentColor; transform: translateY(-1px); }
+.sym-plain { color: var(--muted-foreground); padding: 0 2px; }
+.sym-explain {
+  font-size: 12px; line-height: 1.52; color: var(--foreground);
+  padding: 7px 9px; border-radius: 9px;
+  background: color-mix(in srgb, var(--card-elev) 85%, transparent);
+  border: 1px solid var(--border);
+}
+
+/* Per-page interactive controls embedded inside the left panel */
+#page-controls {
+  display: flex; flex-direction: column; gap: 9px;
+  padding-top: 8px; border-top: 1px solid var(--border);
+}
+.ctrl-row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ctrl-row-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ctrl-label { display: flex; justify-content: space-between; color: var(--muted-foreground); }
+.ctrl-label b { color: var(--foreground); font-weight: 600; }
+.ctrl-btn-group { display: flex; flex-wrap: wrap; gap: 5px; }
+.ctrl-btn {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border); color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--background) 42%, transparent);
+  transition: all 0.18s; white-space: nowrap;
+}
+.ctrl-btn:hover { color: var(--foreground); border-color: var(--primary); }
+.ctrl-input {
+  width: 100%; padding: 7px 10px; border-radius: 10px; font-size: 13px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  outline: none;
+}
+.ctrl-input:focus { border-color: var(--primary); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; cursor: pointer; background: transparent; height: 18px; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--muted-foreground) 38%, transparent); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%; background: var(--primary); border: 2px solid var(--card); }
+
+.challenge-box {
+  font-size: 12px; line-height: 1.5; color: var(--muted-foreground);
+  padding: 8px 10px; border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--mint) 55%, transparent);
+  background: color-mix(in srgb, var(--mint) 6%, transparent);
+}
+.challenge-box b { color: var(--mint); }
+
+/* Chapter Quick Quiz card */
+.quiz-box {
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--violet) 45%, transparent);
+  background: color-mix(in srgb, var(--violet) 7%, transparent);
+  display: flex; flex-direction: column; gap: 7px; font-size: 12px;
+}
+.quiz-opt {
+  text-align: left; padding: 6px 9px; border-radius: 8px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--background) 55%, transparent);
+  transition: all 0.18s; font-size: 12px;
+}
+.quiz-opt:hover { border-color: var(--violet); }
+.quiz-opt.right { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 18%, transparent); color: var(--foreground); }
+.quiz-opt.wrong { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 16%, transparent); }
+
+/* Bottom Navigation & Cinema Subtitle Bar */
+#bottom-dock {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 0 14px 12px; pointer-events: none;
+}
+#subtitle-wrap {
+  max-width: 780px; text-align: center; padding: 3px 14px; border-radius: 14px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#subtitle-wrap.hidden-sub { opacity: 0; transform: translateY(6px); }
+.sub-shadow { text-shadow: 0 2px 18px color-mix(in srgb, var(--background) 98%, transparent), 0 0 8px color-mix(in srgb, var(--background) 90%, transparent); }
+#sub-zh { font-size: clamp(0.92rem, 1.75vw, 1.16rem); font-weight: 500; line-height: 1.4; }
+#sub-en { font-size: 11.5px; color: var(--muted-foreground); margin-top: 1px; }
+
+.nav-bar {
+  pointer-events: auto; width: 100%; max-width: 980px; border-radius: 999px;
+  padding: 6px 12px; display: flex; align-items: center; gap: 8px;
+}
+.nav-btn {
+  height: 30px; padding: 0 10px; border-radius: 999px; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px;
+  color: var(--muted-foreground); transition: all 0.18s;
+}
+.nav-btn:hover { color: var(--foreground); background: var(--background); }
+.nav-play {
+  width: 32px; height: 32px; padding: 0; justify-content: center;
+  background: var(--primary); color: var(--primary-foreground);
+}
+.nav-play:hover { background: var(--primary); color: var(--primary-foreground); opacity: 0.9; }
+#timeline-track { flex: 1; display: flex; align-items: center; gap: 2.5px; height: 22px; min-width: 0; }
+.pg-seg { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; flex: 1; }
+.pg-bar { width: 100%; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--muted-foreground) 26%, transparent); overflow: hidden; transition: height 0.15s; }
+.pg-seg:hover .pg-bar { height: 7px; }
+.pg-fill { height: 100%; width: 0; background: var(--primary); }
+.pg-seg.done .pg-bar { background: color-mix(in srgb, var(--mint) 48%, transparent); }
+.pg-seg.ch-start { margin-left: 4px; }
+.pg-tip {
+  position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%) translateY(4px);
+  opacity: 0; pointer-events: none; white-space: nowrap; font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+  transition: opacity 0.16s, transform 0.16s;
+}
+.pg-seg:hover .pg-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Directory Drawer & Glossary Modal */
+.overlay-backdrop {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-card {
+  width: 100%; max-width: 820px; max-height: 85vh; border-radius: 22px;
+  padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+}
+.modal-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.dir-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.dir-ch { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: color-mix(in srgb, var(--background) 48%, transparent); display: flex; flex-direction: column; gap: 6px; }
+.dir-ch-title { font-size: 12px; font-weight: 600; color: var(--primary); letter-spacing: 0.04em; }
+.dir-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; border-radius: 8px; font-size: 12.5px; text-align: left;
+  color: var(--muted-foreground); transition: all 0.15s;
+}
+.dir-item:hover { background: var(--card-elev); color: var(--foreground); }
+.dir-item.cur { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--foreground); font-weight: 500; }
+.dir-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.dir-dot.done { background: var(--mint); }
+.dir-dot.cur { background: var(--primary); }
+
+.glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+.g-item { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: color-mix(in srgb, var(--background) 52%, transparent); font-size: 12.5px; line-height: 1.52; }
+.g-item b { color: var(--foreground); }
+.g-item span { color: var(--muted-foreground); }
+
+/* Pixel Draw Pad overlay for Page 16 */
+#pixel-pad-wrap {
+  position: fixed; z-index: 24; display: flex; align-items: center; gap: 22px;
+  pointer-events: auto;
+}
+#pixel-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; cursor: crosshair; }
+.px-cell { border-radius: 3px; transition: background 0.08s; }
+
+#toast-banner { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 70; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+
+/* Responsive layout for narrow screens */
+@media (max-width: 820px) {
+  :root { --panel-w: 100%; }
+  #lesson-panel {
+    left: 10px; right: 10px; top: 54px; bottom: auto; max-height: 39vh; width: auto;
+    padding: 13px 15px; border-radius: 18px;
+  }
+  .lp-title { font-size: 19px; }
+  .hide-sm { display: none !important; }
+  #bottom-dock { padding: 0 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+
+  <canvas id="stage"></canvas>
+  <div class="film-grain"></div>
+  <div id="curtain"></div>
+
+  <!-- Unified Top Chrome -->
+  <header>
+    <div class="hdr-left">
+      <button id="btn-dir" class="glass-pill icon-btn" title="打开课程目录 (M)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="hide-sm">目录</span>
+      </button>
+      <div class="glass-pill brand-pill">
+        <span class="hdr-dot"></span>
+        <span class="serif" style="font-weight:500;white-space:nowrap">AI 原理图谱</span>
+        <span class="hdr-sep"></span>
+        <span id="hdr-page" class="mono hdr-page">01 / 22 · 规则 vs 学习</span>
+      </div>
+    </div>
+
+    <div class="glass-pill hdr-center">
+      <button id="mode-read" class="mode-btn btn-active">精读翻页</button>
+      <button id="mode-film" class="mode-btn">自动放映</button>
+    </div>
+
+    <div class="hdr-right">
+      <button id="btn-panel-toggle" class="glass-pill icon-btn hide-sm" title="收起/展开讲解栏 (H)">讲解栏</button>
+      <button id="btn-glossary" class="glass-pill icon-btn" title="总术语词典 (G)">词典</button>
+      <button id="btn-voice" class="glass-pill icon-btn" title="中文配音旁白 (V)">
+        <span style="display:flex;align-items:center;gap:2px;height:12px"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span>
+        <span class="hide-sm">配音</span>
+      </button>
+      <button id="btn-voice-cfg" class="glass-pill icon-btn hide-sm" style="min-width:24px;padding:0" title="音色设置">▾</button>
+      <div id="voice-panel" class="hidden glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:500">旁白配音设置</span>
+          <span id="voice-status" class="mono" style="color:var(--muted-foreground)">待机</span>
+        </div>
+        <select id="voice-select"></select>
+        <div style="display:flex;justify-content:space-between;color:var(--muted-foreground)">
+          <span>语速</span><span id="voice-rate-val" class="mono" style="color:var(--foreground)">1.05×</span>
+        </div>
+        <input id="voice-rate" type="range" min="0.8" max="1.4" step="0.05" value="1.05" />
+        <button id="btn-voice-test" class="ctrl-btn" style="align-self:flex-start">试听一句</button>
+      </div>
+      <button id="btn-sub" class="glass-pill icon-btn btn-active" title="字幕开关 (C)">CC</button>
+      <button id="btn-audio" class="glass-pill icon-btn" title="环境声景 (S)">
+        <svg id="icon-audio-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <svg id="icon-audio-on" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button id="btn-theme" class="glass-pill icon-btn" title="切换深浅色主题 (T)"><span id="icon-theme">☀</span></button>
+      <button id="btn-fs" class="glass-pill icon-btn hide-sm" title="全屏 (F)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Non-overlapping Editorial Left Panel (Card + 3-Layer Formula Translator + Interactive Controls + Quiz) -->
+  <aside id="lesson-panel" class="glass-panel">
+    <div id="lp-kicker" class="lp-kicker mono"></div>
+    <h1 id="lp-title" class="lp-title serif"></h1>
+    <p id="lp-summary" class="lp-summary"></p>
+    <div id="lp-analogy" class="lp-analogy hidden"></div>
+
+    <!-- 3-Layer Interactive Formula Translator -->
+    <div id="lp-formula" class="formula-box hidden">
+      <div class="formula-label">
+        <span>公式三层翻译 · 点击符号看人话</span>
+        <span id="formula-plain" style="color:var(--warm)"></span>
+      </div>
+      <div id="formula-expr" class="formula-expr mono"></div>
+      <div id="formula-explain" class="sym-explain hidden"></div>
+    </div>
+
+    <!-- Per-Page Interactive Controls -->
+    <div id="page-controls"></div>
+
+    <!-- Hands-on Challenge -->
+    <div id="lp-challenge" class="challenge-box hidden"></div>
+
+    <!-- Micro Quiz -->
+    <div id="lp-quiz" class="quiz-box hidden"></div>
+  </aside>
+
+  <!-- Bottom Subtitle & 22-Page Segmented Timeline -->
+  <div id="bottom-dock">
+    <div id="subtitle-wrap">
+      <div id="sub-zh" class="serif sub-shadow"></div>
+      <div id="sub-en" class="mono sub-shadow"></div>
+    </div>
+    <div class="glass-panel nav-bar">
+      <button id="btn-prev" class="nav-btn" title="上一页 (←)">‹ <span class="hide-sm">上一页</span></button>
+      <button id="btn-play" class="nav-btn nav-play" title="自动放映 / 暂停 (Space)">
+        <svg id="icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="icon-pause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <div id="timeline-track"></div>
+      <button id="btn-next" class="nav-btn" title="下一页 (→)"><span class="hide-sm">下一页</span> ›</button>
+    </div>
+  </div>
+
+  <!-- Directory Modal -->
+  <div id="dir-modal" class="overlay-backdrop hidden">
+    <div class="glass-panel modal-card">
+      <div class="modal-hdr">
+        <div>
+          <div class="mono" style="font-size:11.5px;letter-spacing:0.16em;color:var(--muted-foreground)">CURRICULUM · 8 CHAPTERS · 22 PAGES</div>
+          <h2 class="serif" style="font-size:21px;margin-top:2px">《AI 原理图谱》完整学习目录</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="progress-badge" class="mono" style="font-size:12px;color:var(--mint)">进度 1 / 22</span>
+          <button id="btn-close-dir" class="glass-pill icon-btn">✕</button>
+        </div>
+      </div>
+      <div id="dir-chapters" class="dir-chapters"></div>
+    </div>
+  </div>
+
+  <!-- Glossary Modal with Search -->
+  <div id="glossary-modal" class="overlay-backdrop hidden">
+    <div class="glass-panel modal-card">
+      <div class="modal-hdr">
+        <div>
+          <div class="mono" style="font-size:11.5px;letter-spacing:0.16em;color:var(--muted-foreground)">SEARCHABLE GLOSSARY</div>
+          <h2 class="serif" style="font-size:21px;margin-top:2px">零基础总术语词典（20 词）</h2>
+        </div>
+        <button id="btn-close-glossary" class="glass-pill icon-btn">✕</button>
+      </div>
+      <input id="glossary-search" class="ctrl-input" placeholder="输入关键词搜索，如：梯度 / 卷积 / 注意力 / 过拟合…" />
+      <div id="glossary-grid" class="glossary-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast-banner"><div class="glass-pill" style="padding:6px 14px;border-radius:999px;font-size:12px;white-space:nowrap"></div></div>
+
+  <!-- Modular Pure-Code Scripts -->
+  <script>
+/* Core graphics, math, audio, voiceover, and progress engine for Atlas of Intelligence */
+(() => {
+  'use strict';
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeQuint = t => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
+  const safeExp = x => Math.exp(clamp(x, -40, 40));
+  const sig = x => (x >= 0 ? 1 / (1 + safeExp(-x)) : safeExp(x) / (1 + safeExp(x)));
+  const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(a, 0, 1)})`;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function solveLinear(A, b) {
+    const n = b.length;
+    const M = A.map((r, i) => [...r, b[i]]);
+    for (let i = 0; i < n; i++) {
+      let maxR = i;
+      for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[maxR][i])) maxR = r;
+      [M[i], M[maxR]] = [M[maxR], M[i]];
+      const piv = M[i][i] || 1e-12;
+      for (let j = i; j <= n; j++) M[i][j] /= piv;
+      for (let r = 0; r < n; r++) if (r !== i) {
+        const f = M[r][i];
+        for (let j = i; j <= n; j++) M[r][j] -= f * M[i][j];
+      }
+    }
+    return M.map(r => r[n]);
+  }
+
+  const Palette = {
+    isLight: false,
+    P: {},
+    refresh() {
+      this.isLight = document.documentElement.classList.contains('light');
+      this.P = this.isLight ? {
+        bg0: '#f5f1e8', bg1: '#e9e2d2', ink: '#171512', muted: 'rgba(23,21,18,0.52)',
+        grid: 'rgba(23,21,18,0.085)', gridStrong: 'rgba(23,21,18,0.22)',
+        cPrimary: [20, 108, 148], cWarm: [185, 106, 11], cRose: [196, 48, 74],
+        cMint: [14, 130, 92], cViolet: [108, 62, 181],
+        primary: '#146c94', warm: '#b96a0b', rose: '#c4304a', mint: '#0e825c', violet: '#6c3eb5',
+        cardBg: 'rgba(252,250,244,0.82)',
+        surfA: [242, 237, 226], surfB: [214, 201, 182],
+        classA: [194, 84, 52], classB: [28, 92, 128], boundary: '#1b1a17',
+      } : {
+        bg0: '#04060e', bg1: '#0c1326', ink: '#f0f4fc', muted: 'rgba(218,228,248,0.52)',
+        grid: 'rgba(170,198,255,0.075)', gridStrong: 'rgba(195,218,255,0.24)',
+        cPrimary: [92, 216, 255], cWarm: [248, 190, 98], cRose: [251, 113, 133],
+        cMint: [52, 224, 161], cViolet: [182, 148, 255],
+        primary: '#5cd8ff', warm: '#f8be62', rose: '#fb7185', mint: '#34e0a1', violet: '#b694ff',
+        cardBg: 'rgba(11,17,34,0.72)',
+        surfA: [12, 17, 32], surfB: [32, 46, 78],
+        classA: [255, 134, 82], classB: [58, 212, 250], boundary: '#fff6e0',
+      };
+    }
+  };
+  Palette.refresh();
+
+  // Compute unobstructed canvas safe zone (right side on desktop, lower area on mobile!)
+  function getStageRect(w, h, panelOpen) {
+    if (!panelOpen) return { cx: w * 0.5, cy: h * 0.49, rw: w - 60, rh: h - 160, x0: 30, y0: 66, wide: w > 820 };
+    if (w > 820) {
+      const leftPad = 398;
+      const rw = Math.max(280, w - leftPad - 24);
+      const rh = Math.max(260, h - 168);
+      return { cx: leftPad + rw * 0.5, cy: 60 + rh * 0.5, rw, rh, x0: leftPad, y0: 60, wide: true };
+    }
+    const topPad = Math.min(h * 0.44, 310);
+    const rw = w - 24;
+    const rh = Math.max(200, h - topPad - 102);
+    return { cx: w * 0.5, cy: topPad + rh * 0.5, rw, rh, x0: 12, y0: topPad, wide: false };
+  }
+
+  function proj3D(x, y, z, yaw, pitch, cx, cy, scale, cam = 9.8) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const rx = x * cyw - z * syw, rz0 = x * syw + z * cyw;
+    const ry = y * cp - rz0 * sp, rz = y * sp + rz0 * cp;
+    const persp = cam / Math.max(1.6, cam + rz);
+    return { sx: cx + rx * scale * persp, sy: cy - ry * scale * persp, p: persp, z: rz };
+  }
+
+  function glowDot(ctx, x, y, r, rgb, coreColor = '#fff') {
+    if (!Palette.isLight) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(x, y, 0.5, x, y, r * 3.8);
+      g.addColorStop(0, rgba(rgb, 0.88)); g.addColorStop(0.35, rgba(rgb, 0.28)); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    } else {
+      ctx.fillStyle = rgba(rgb, 0.16); ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = Palette.isLight ? rgba(rgb, 0.96) : coreColor;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function spotlight(ctx, x, y, rad, rgb, aDark = 0.15, aLight = 0.085) {
+    const g = ctx.createRadialGradient(x, y, 10, x, y, rad);
+    g.addColorStop(0, rgba(rgb, Palette.isLight ? aLight : aDark));
+    g.addColorStop(0.6, rgba(rgb, Palette.isLight ? aLight * 0.25 : aDark * 0.25));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+
+  let toastTimer = null;
+  function showToast(msg, ms = 3200) {
+    const el = document.getElementById('toast-banner');
+    if (!el) return;
+    el.firstElementChild.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, ms);
+  }
+
+  const AudioEngine = {
+    ctx: null, master: null, enabled: false, lastPing: 0,
+    penta: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25],
+    enable() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000;
+        this.master.connect(lp); lp.connect(this.ctx.destination);
+        [130.81, 196.00, 261.63].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.value = i === 0 ? 0.10 : 0.026;
+          o.connect(g); g.connect(this.master); o.start();
+        });
+      }
+      this.enabled = true;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.master.gain.setTargetAtTime(0.22, this.ctx.currentTime, 0.35);
+      document.getElementById('icon-audio-off')?.classList.add('hidden');
+      document.getElementById('icon-audio-on')?.classList.remove('hidden');
+      this.chime(2, 0.11);
+      return true;
+    },
+    toggle() {
+      if (!this.enabled) return this.enable();
+      this.enabled = false;
+      if (this.master) this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
+      document.getElementById('icon-audio-off')?.classList.remove('hidden');
+      document.getElementById('icon-audio-on')?.classList.add('hidden');
+      return false;
+    },
+    duck(on) { if (this.enabled && this.master) this.master.gain.setTargetAtTime(on ? 0.10 : 0.22, this.ctx.currentTime, 0.28); },
+    chime(i = 0, vol = 0.08, dur = 1.4) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime; if (now - this.lastPing < 0.11) return; this.lastPing = now;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = this.penta[Math.abs(Math.floor(i)) % this.penta.length];
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(this.master); o.start(now); o.stop(now + dur + 0.05);
+    },
+  };
+
+  const Voice = {
+    ok: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
+    enabled: false, speaking: false, rate: 1.05, voices: [], uri: '', last: '', grace: 0,
+    init() {
+      if (!this.ok) { const s = document.getElementById('voice-status'); if (s) s.textContent = '不支持'; return; }
+      const load = () => {
+        const all = speechSynthesis.getVoices() || [];
+        const zh = all.filter(v => /zh|cmn|chinese|mandarin/i.test(v.lang + ' ' + v.name));
+        const score = v => {
+          const n = v.name.toLowerCase();
+          return (/zh-cn|zh_cn|zh-hans|cmn-hans/i.test(v.lang) ? 20 : 0) +
+                 (/xiaoxiao|yunxi|yunjian|xiaoyi|yunyang/i.test(n) ? 50 : 0) +
+                 (/natural|online|neural/i.test(n) ? 35 : 0) +
+                 (/tingting|meijia|sinji|huihui|google/i.test(n) ? 18 : 0);
+        };
+        zh.sort((a, b) => score(b) - score(a));
+        this.voices = zh.length ? zh : all;
+        const sel = document.getElementById('voice-select'); if (!sel) return;
+        sel.innerHTML = '';
+        if (!this.voices.length) {
+          sel.innerHTML = '<option value="">未检测到语音包</option>';
+          document.getElementById('voice-status').textContent = '无语音包';
+          return;
+        }
+        this.voices.forEach(v => {
+          const o = document.createElement('option');
+          o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`;
+          sel.appendChild(o);
+        });
+        this.uri = this.voices.some(v => v.voiceURI === this.uri) ? this.uri : this.voices[0].voiceURI;
+        sel.value = this.uri;
+        document.getElementById('voice-status').textContent = zh.length ? `${zh.length} 个中文音色` : '仅非中文';
+      };
+      load();
+      speechSynthesis.addEventListener?.('voiceschanged', load);
+    },
+    setUI(on) { this.speaking = on; document.getElementById('btn-voice')?.classList.toggle('speaking', on); AudioEngine.duck(on); },
+    enable() {
+      if (!this.ok) { showToast('当前环境不支持 Web Speech 配音，建议在 Edge/Chrome 打开'); return false; }
+      if (!this.voices.length) showToast('未检测到中文语音包，字幕与声景仍正常播放');
+      this.enabled = true;
+      document.getElementById('btn-voice')?.classList.add('btn-active');
+      return true;
+    },
+    disable() {
+      this.enabled = false;
+      document.getElementById('btn-voice')?.classList.remove('btn-active');
+      this.stop();
+    },
+    toggle() {
+      if (this.enabled) { this.disable(); return false; }
+      return this.enable();
+    },
+    stop() {
+      this.last = '';
+      if (this.ok) try { speechSynthesis.cancel(); } catch (_) {}
+      this.setUI(false);
+    },
+    speak(txt, force = false) {
+      if (!this.ok || !this.enabled || !txt) return;
+      const clean = txt.replace(/（|）/g, '，').replace(/\s+/g, ' ').trim();
+      if (!force && clean === this.last) return;
+      this.last = clean;
+      try { speechSynthesis.cancel(); } catch (_) {}
+      const u = new SpeechSynthesisUtterance(clean);
+      const v = this.voices.find(x => x.voiceURI === this.uri);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
+      u.rate = this.rate;
+      u.onstart = () => this.setUI(true);
+      u.onend = () => this.setUI(false);
+      u.onerror = () => this.setUI(false);
+      try { speechSynthesis.speak(u); } catch (_) { this.setUI(false); }
+    },
+  };
+
+  window.Atlas = {
+    clamp, lerp, easeCubic, easeQuint, safeExp, sig, rgba,
+    mulberry32, solveLinear, Palette, getStageRect, proj3D,
+    glowDot, spotlight, showToast, AudioEngine, Voice,
+    Scenes: {},
+  };
+})();
+
+</script>
+  <script>
+/* Chapters 0–2 (Pages 01–08): Intuition, Linear Regression, MSE, Neuron, Derivative, Gradient Descent, Learning Rate, Backprop */
+(() => {
+  'use strict';
+  const { clamp, lerp, easeCubic, rgba, mulberry32, Palette, proj3D, glowDot, spotlight, AudioEngine, Scenes } = window.Atlas;
+
+  // -------------------------------------------------------------------------
+  // Page 01: Traditional Rules vs Machine Learning
+  // -------------------------------------------------------------------------
+  Scenes.rulesVsML = {
+    scenario: 'digit', // 'digit' | 'cat' | 'house'
+    t: 0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh, wide } = rect;
+      spotlight(ctx, cx - rw * 0.22, cy, rw * 0.32, P.cRose, 0.12, 0.06);
+      spotlight(ctx, cx + rw * 0.22, cy, rw * 0.32, P.cMint, 0.14, 0.07);
+
+      const gap = wide ? 28 : 14;
+      const cw = wide ? Math.min((rw - gap) * 0.46, 330) : Math.min(rw - 12, 340);
+      const ch = wide ? Math.min(rh * 0.68, 340) : Math.min((rh - gap) * 0.48, 210);
+      const lx = wide ? cx - cw - gap * 0.5 : cx - cw * 0.5;
+      const ly = wide ? cy - ch * 0.5 : rect.y0 + 10;
+      const rx = wide ? cx + gap * 0.5 : cx - cw * 0.5;
+      const ry = wide ? cy - ch * 0.5 : ly + ch + gap;
+
+      // Left: Brittle if-else tree
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(lx, ly, cw, ch, 20);
+      ctx.fillStyle = P.cardBg; ctx.fill(); ctx.strokeStyle = rgba(P.cRose, 0.55); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = P.rose; ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('传统编程：人类手写规则', lx + cw * 0.5, ly + 28);
+      ctx.fillStyle = P.muted; ctx.font = '12px ui-monospace, Menlo, monospace';
+      const labels = this.scenario === 'digit'
+        ? ['if 上方有圆圈?', '  if 右下有竖钩?', '    return "9"', '  else return "0"']
+        : this.scenario === 'cat'
+        ? ['if 有尖耳朵?', '  if 胡须 > 3根?', '    return "猫"', '  else return "狐狸"']
+        : ['if 面积 > 100?', '  price = 500万', '  if 靠地铁?', '    price += 80万'];
+      labels.forEach((ln, i) => ctx.fillText(ln, lx + cw * 0.5, ly + ch * 0.34 + i * 24));
+      const wobble = Math.sin(this.t * 2.2) * 5;
+      ctx.fillStyle = P.rose; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+      const failMsg = this.scenario === 'digit' ? '遇到歪斜手写体 → 判错 ✗' : (this.scenario === 'cat' ? '遇到折耳猫/侧脸 → 失效 ✗' : '情况一多 → 规则爆炸 ✗');
+      ctx.fillText(failMsg, lx + cw * 0.5 + wobble * 0.25, ly + ch - 24);
+      ctx.restore();
+
+      // Right: ML adaptive glowing boundary
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(rx, ry, cw, ch, 20);
+      ctx.fillStyle = P.cardBg; ctx.fill(); ctx.strokeStyle = rgba(P.cMint, 0.65); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = P.mint; ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('机器学习：看例子自动找规律', rx + cw * 0.5, ry + 28);
+
+      // Animated soft dots separating cleanly across a curved glowing boundary
+      const rng = mulberry32(42 + (this.scenario === 'cat' ? 7 : this.scenario === 'house' ? 13 : 0));
+      const progress = clamp((Math.sin(this.t * 0.65 - 0.6) + 1) * 0.62, 0.15, 1.0);
+      for (let i = 0; i < 18; i++) {
+        const cls = i % 2;
+        const px = rx + cw * (0.2 + rng() * 0.6);
+        const py = ry + ch * (0.26 + rng() * 0.50);
+        const tx = rx + cw * (cls === 0 ? 0.22 + (i % 5) * 0.05 : 0.62 + (i % 5) * 0.05);
+        const ty = ry + ch * (0.30 + ((i * 3) % 7) * 0.07);
+        glowDot(ctx, lerp(px, tx, progress), lerp(py, ty, progress), 4.2, cls === 0 ? P.cPrimary : P.cWarm);
+      }
+      ctx.strokeStyle = rgba(P.cMint, 0.85); ctx.lineWidth = 2.4; ctx.beginPath();
+      const bx = rx + cw * 0.5;
+      ctx.moveTo(bx + 10, ry + 48);
+      ctx.bezierCurveTo(bx - 26, ry + ch * 0.42, bx + 28, ry + ch * 0.66, bx - 8, ry + ch - 44);
+      ctx.stroke();
+      ctx.fillStyle = P.mint; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('自动总结出平滑规律 ✓', rx + cw * 0.5, ry + ch - 24);
+      ctx.restore();
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 02 & 03: Linear Regression (y = wx + b) & MSE Error Squares
+  // -------------------------------------------------------------------------
+  const HOUSE_DATA = [
+    { x: 0.6, y: 1.55 }, { x: 1.1, y: 2.35 }, { x: 1.6, y: 2.75 }, { x: 2.1, y: 3.95 },
+    { x: 2.7, y: 4.30 }, { x: 3.2, y: 5.50 }, { x: 3.8, y: 5.95 }, { x: 4.3, y: 6.95 },
+  ];
+  Scenes.linearMSE = {
+    w: 0.9, b: 1.2, showSquares: false, autoFit: false, t: 0,
+    setAutoFit(on) { this.autoFit = on; },
+    step(dt) {
+      this.t += dt;
+      if (this.autoFit) {
+        // Exact gradient descent toward optimal least squares (w ≈ 1.44, b ≈ 0.77)
+        let gw = 0, gb = 0; const n = HOUSE_DATA.length;
+        for (const p of HOUSE_DATA) { const err = this.w * p.x + this.b - p.y; gw += (2 / n) * err * p.x; gb += (2 / n) * err; }
+        this.w = clamp(this.w - 0.045 * gw, -0.5, 2.5);
+        this.b = clamp(this.b - 0.12 * gb, -1.0, 4.0);
+        if (Math.abs(gw) + Math.abs(gb) < 0.008) this.autoFit = false;
+        const ws = document.getElementById('ctrl-lin-w'), bs = document.getElementById('ctrl-lin-b');
+        if (ws) { ws.value = this.w.toFixed(2); document.getElementById('val-lin-w').textContent = this.w.toFixed(2); }
+        if (bs) { bs.value = this.b.toFixed(2); document.getElementById('val-lin-b').textContent = this.b.toFixed(2); }
+      }
+    },
+    getMSE() {
+      return HOUSE_DATA.reduce((s, p) => s + (this.w * p.x + this.b - p.y) ** 2, 0) / HOUSE_DATA.length;
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const pw = Math.min(rw - 30, 640), ph = Math.min(rh - 30, 430);
+      const x0 = cx - pw * 0.5, y0 = cy - ph * 0.5;
+      const mx = x => x0 + 44 + (x / 4.8) * (pw - 76);
+      const my = y => y0 + ph - 40 - (y / 8.0) * (ph - 76);
+      const mse = this.getMSE();
+
+      spotlight(ctx, cx, cy, Math.max(pw, ph) * 0.62, mse < 0.25 ? P.cMint : P.cPrimary, 0.13, 0.06);
+
+      // Subtle coordinate grid
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 5; gx++) { ctx.beginPath(); ctx.moveTo(mx(gx), y0 + 26); ctx.lineTo(mx(gx), y0 + ph - 40); ctx.stroke(); }
+      for (let gy = 0; gy <= 8; gy += 2) { ctx.beginPath(); ctx.moveTo(mx(0), my(gy)); ctx.lineTo(mx(4.8), my(gy)); ctx.stroke(); }
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(mx(0), my(0)); ctx.lineTo(mx(4.8), my(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx(0), my(0)); ctx.lineTo(mx(0), my(8.0)); ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('房屋面积 x（百平米）', mx(2.4), y0 + ph - 12);
+      ctx.textAlign = 'left'; ctx.fillText('房价 y（百万）', mx(0) + 8, y0 + 22);
+
+      // MSE Glowing Error Squares!
+      for (const p of HOUSE_DATA) {
+        const yHat = this.w * p.x + this.b;
+        const px = mx(p.x), py = my(p.y), pyh = my(yHat), dy = Math.abs(py - pyh);
+        if (this.showSquares) {
+          const sq = Math.min(dy, 120);
+          ctx.fillStyle = rgba(P.cRose, 0.18); ctx.strokeStyle = rgba(P.cRose, 0.65); ctx.lineWidth = 1.2;
+          ctx.fillRect(px, Math.min(py, pyh), sq, sq);
+          ctx.strokeRect(px, Math.min(py, pyh), sq, sq);
+        } else {
+          ctx.strokeStyle = rgba(P.cRose, 0.55); ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, pyh); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+
+      // Regression glowing line
+      const lineCol = mse < 0.12 ? P.cMint : P.cPrimary;
+      const lx0 = mx(0), ly0 = my(this.b), lx1 = mx(4.8), ly1 = my(this.w * 4.8 + this.b);
+      if (!Palette.isLight) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = rgba(lineCol, 0.30); ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(lx0, ly0); ctx.lineTo(lx1, ly1); ctx.stroke(); ctx.restore();
+      }
+      ctx.strokeStyle = rgba(lineCol, 0.96); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lx0, ly0); ctx.lineTo(lx1, ly1); ctx.stroke();
+
+      // Data points
+      for (const p of HOUSE_DATA) glowDot(ctx, mx(p.x), my(p.y), 5.2, P.cWarm);
+
+      // Live numeric readout badge at top
+      ctx.textAlign = 'center'; ctx.font = '600 13.5px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = P.ink;
+      ctx.fillText(`ŷ = ${this.w.toFixed(2)}·x + ${this.b.toFixed(2)}     MSE = ${mse.toFixed(3)}`, cx, y0 + 22);
+      if (mse < 0.10) {
+        ctx.fillStyle = P.mint; ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('✨ 非常精准！几乎贴合最优直线', cx, y0 + 42);
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 04: Neuron = Weighted Scorer (Should I bring an umbrella?)
+  // -------------------------------------------------------------------------
+  Scenes.neuron = {
+    x: [0.8, 0.7, 0.3], w: [1.5, 1.1, -0.4], b: -0.8, t: 0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const names = ['乌云程度 x₁', '空气湿度 x₂', '晴朗风速 x₃'];
+      const lx = cx - Math.min(rw * 0.34, 230), midX = cx + 10, rx = cx + Math.min(rw * 0.32, 220);
+      const yRows = [cy - Math.min(rh * 0.24, 96), cy, cy + Math.min(rh * 0.24, 96)];
+      const z = this.x[0] * this.w[0] + this.x[1] * this.w[1] + this.x[2] * this.w[2] + this.b;
+      const prob = 1 / (1 + Math.exp(-clamp(z, -12, 12)));
+
+      spotlight(ctx, midX, cy, Math.min(rw, rh) * 0.44, prob > 0.5 ? P.cMint : P.cPrimary, 0.16, 0.08);
+
+      // Connection beams carrying x_i * w_i!
+      ctx.save(); if (!Palette.isLight) ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        const contrib = this.x[i] * this.w[i];
+        const col = contrib >= 0 ? P.cWarm : P.cRose;
+        const lw = 1.6 + clamp(Math.abs(contrib) * 3.8, 0, 8);
+        ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(lx + 24, yRows[i]); ctx.lineTo(midX - 38, cy); ctx.stroke();
+        // Flowing pulse
+        const u = (this.t * (0.45 + Math.abs(contrib) * 0.25) + i * 0.33) % 1;
+        ctx.fillStyle = Palette.isLight ? rgba(col, 0.95) : '#fff8e0';
+        ctx.beginPath(); ctx.arc(lerp(lx + 24, midX - 38, u), lerp(yRows[i], cy, u), 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rgba(col, 0.98); ctx.font = '600 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`w=${this.w[i].toFixed(1)}  (贡献 ${contrib >= 0 ? '+' : ''}${contrib.toFixed(2)})`, (lx + midX) * 0.5 - 6, (yRows[i] + cy) * 0.5 - 10);
+      }
+      ctx.restore();
+
+      // Input nodes
+      for (let i = 0; i < 3; i++) {
+        glowDot(ctx, lx, yRows[i], 14, P.cPrimary);
+        ctx.fillStyle = Palette.isLight ? '#fffdf8' : '#05101a';
+        ctx.font = '700 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(this.x[i].toFixed(1), lx, yRows[i] + 4);
+        ctx.fillStyle = P.ink; ctx.font = '500 13px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(names[i], lx - 24, yRows[i] + 5);
+      }
+
+      // Summation Neuron Core
+      ctx.fillStyle = P.cardBg; ctx.strokeStyle = P.warm; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(midX, cy, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = P.ink; ctx.font = '700 15px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`z=${z.toFixed(2)}`, midX, cy - 2);
+      ctx.fillStyle = P.muted; ctx.font = '11.5px ui-monospace, Menlo, monospace';
+      ctx.fillText(`b=${this.b.toFixed(1)}`, midX, cy + 16);
+
+      // Output connection + Decision Gauge
+      ctx.strokeStyle = rgba(prob > 0.5 ? P.cMint : P.cPrimary, 0.8); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(midX + 38, cy); ctx.lineTo(rx - 36, cy); ctx.stroke();
+
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(rx, cy, 38, -Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+      ctx.strokeStyle = prob > 0.5 ? P.mint : P.primary; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(rx, cy, 38, -Math.PI * 0.5, -Math.PI * 0.5 + prob * Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = P.ink; ctx.font = '700 15px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${Math.round(prob * 100)}%`, rx, cy + 5);
+      ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = prob > 0.5 ? P.mint : P.muted;
+      ctx.fillText(prob > 0.5 ? '☔ 建议带伞' : '☀️ 不用带伞', rx, cy + 62);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 05: Derivative = Secant approaching Tangent
+  // -------------------------------------------------------------------------
+  Scenes.derivative = {
+    x: 0.75, dx: 0.85, t: 0,
+    f: x => 0.36 * x * x * x - 0.85 * x + 0.25,
+    df: x => 1.08 * x * x - 0.85,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const pw = Math.min(rw - 40, 660), ph = Math.min(rh - 40, 420);
+      const x0 = cx - pw * 0.5, y0 = cy - ph * 0.5;
+      const mx = x => x0 + ((x + 2.4) / 4.8) * pw;
+      const my = y => y0 + ph * 0.52 - clamp(y, -2.5, 2.5) * (ph * 0.17);
+
+      spotlight(ctx, mx(this.x), my(this.f(this.x)), 190, P.cWarm, 0.16, 0.08);
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, my(0)); ctx.lineTo(x0 + pw, my(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx(0), y0 + 20); ctx.lineTo(mx(0), y0 + ph - 20); ctx.stroke();
+
+      // Main curve
+      ctx.strokeStyle = P.primary; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i <= 100; i++) { const x = -2.35 + (i / 100) * 4.7; if (i === 0) ctx.moveTo(mx(x), my(this.f(x))); else ctx.lineTo(mx(x), my(this.f(x))); }
+      ctx.stroke();
+
+      const x1 = this.x, y1 = this.f(x1), x2 = clamp(x1 + this.dx, -2.3, 2.3), y2 = this.f(x2);
+      const secSlope = (y2 - y1) / Math.max(0.001, x2 - x1);
+      const trueSlope = this.df(x1);
+
+      // Right triangle showing Δx and Δy!
+      ctx.strokeStyle = rgba(P.cMint, 0.72); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(mx(x1), my(y1)); ctx.lineTo(mx(x2), my(y1)); ctx.lineTo(mx(x2), my(y2)); ctx.stroke(); ctx.setLineDash([]);
+
+      // Secant line extending both directions
+      ctx.strokeStyle = P.warm; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(mx(x1 - 1.15), my(y1 - secSlope * 1.15)); ctx.lineTo(mx(x1 + 1.15), my(y1 + secSlope * 1.15)); ctx.stroke();
+      glowDot(ctx, mx(x1), my(y1), 5.6, P.cWarm);
+      glowDot(ctx, mx(x2), my(y2), 4.6, P.cMint);
+
+      ctx.textAlign = 'center'; ctx.font = '600 13px ui-monospace, Menlo, monospace'; ctx.fillStyle = P.ink;
+      ctx.fillText(`Δx = ${(x2 - x1).toFixed(2)}   Δy/Δx = ${secSlope.toFixed(2)}   真切线斜率 f′(${x1.toFixed(2)}) = ${trueSlope.toFixed(2)}`, cx, y0 + 28);
+      ctx.font = '12px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = P.muted;
+      ctx.fillText('把 Δx 拉近到 0.05，绿色点贴近黄点——割线就变成了瞬时坡度（导数）！', cx, y0 + ph - 14);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 06: Gradient Descent Step-by-Step
+  // -------------------------------------------------------------------------
+  Scenes.gradStep = {
+    w: -1.75, lr: 0.22, trail: [-1.75], phase: 0, t: 0,
+    f: x => 0.85 * x * x + 0.12, df: x => 1.70 * x,
+    takeStep() {
+      const g = this.df(this.w);
+      this.w = clamp(this.w - this.lr * g, -2.05, 2.05);
+      this.trail.push(this.w);
+      if (this.trail.length > 30) this.trail.shift();
+      AudioEngine.chime(this.trail.length % 7, 0.06, 0.7);
+    },
+    reset() { this.w = -1.75; this.trail = [-1.75]; },
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const pw = Math.min(rw - 40, 660), ph = Math.min(rh - 50, 410);
+      const x0 = cx - pw * 0.5, y0 = cy - ph * 0.5;
+      const mx = x => x0 + ((x + 2.15) / 4.3) * pw;
+      const my = y => y0 + ph - 46 - clamp(y / 3.9, 0, 1) * (ph - 92);
+
+      spotlight(ctx, mx(0), my(0.12), 210, P.cMint, 0.15, 0.07);
+      // Parabola
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) { const x = -2.1 + (i / 80) * 4.2; if (i === 0) ctx.moveTo(mx(x), my(this.f(x))); else ctx.lineTo(mx(x), my(this.f(x))); }
+      ctx.stroke();
+      ctx.fillStyle = P.mint; ctx.beginPath(); ctx.arc(mx(0), my(0.12), 5, 0, Math.PI * 2); ctx.fill();
+
+      // Hop arcs
+      for (let i = 1; i < this.trail.length; i++) {
+        const a = this.trail[i - 1], b = this.trail[i];
+        const pa = [mx(a), my(this.f(a))], pb = [mx(b), my(this.f(b))];
+        ctx.strokeStyle = rgba(P.cWarm, 0.3 + (i / this.trail.length) * 0.65); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo((pa[0] + pb[0]) * 0.5, Math.min(pa[1], pb[1]) - 36, pb[0], pb[1]); ctx.stroke();
+      }
+      // Tangent at current position
+      const g = this.df(this.w), stepDx = -this.lr * g;
+      ctx.strokeStyle = rgba(P.cRose, 0.85); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mx(this.w - 0.55), my(this.f(this.w) - g * 0.55)); ctx.lineTo(mx(this.w + 0.55), my(this.f(this.w) + g * 0.55)); ctx.stroke();
+      glowDot(ctx, mx(this.w), my(this.f(this.w)), 6.2, P.cPrimary);
+
+      ctx.textAlign = 'center'; ctx.font = '600 13.5px ui-monospace, Menlo, monospace'; ctx.fillStyle = P.ink;
+      ctx.fillText(`新 w = ${this.w.toFixed(2)} − (${this.lr.toFixed(2)} × ${g.toFixed(2)}) = ${(this.w + stepDx).toFixed(2)}`, cx, y0 + 28);
+      ctx.font = '12px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = P.muted;
+      ctx.fillText(`当前步数 ${this.trail.length - 1} · Loss = ${this.f(this.w).toFixed(4)}`, cx, y0 + ph - 14);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 07: Learning Rate 3D Triptych + Warmup Cosine Annealing
+  // -------------------------------------------------------------------------
+  Scenes.lrGallery = {
+    sub: 'race', customLR: 0.22, t: 0, accum: 0, lanes: [], sparks: [], schedStep: 0, schedX: -1.68, schedTrail: [],
+    init() { this.reset(); },
+    reset() {
+      this.t = 0; this.accum = 0; this.sparks = [];
+      const f = x => 0.90 * x * x, df = x => 1.80 * x;
+      this.lanes = [
+        { name: '太小 · η=0.03', sub: '慢如蜗牛', lr: 0.03, colKey: 'cPrimary', slot: -1, x: -1.72, visX: -1.72, prevX: -1.72, hopT: 1, trail: [-1.72], f, df },
+        { name: `你的实验 · η=${this.customLR.toFixed(2)}`, sub: '可拖动左栏滑块', lr: this.customLR, colKey: 'cMint', slot: 0, x: -1.72, visX: -1.72, prevX: -1.72, hopT: 1, trail: [-1.72], f, df },
+        { name: '太大 · η=1.03', sub: '撞壁发散', lr: 1.03, colKey: 'cRose', slot: 1, x: -1.72, visX: -1.72, prevX: -1.72, hopT: 1, trail: [-1.72], f, df },
+      ];
+      this.schedStep = 0; this.schedX = -1.68; this.schedTrail = [{ x: -1.68, ep: 0 }];
+    },
+    schedLR(ep) { return ep < 16 ? 0.60 * (ep / 16) : 0.025 + 0.5 * 0.575 * (1 + Math.cos(Math.PI * clamp((ep - 16) / 84, 0, 1))); },
+    step(dt) {
+      this.t += dt;
+      if (this.sub === 'race') {
+        this.accum += dt * 1.9;
+        while (this.accum >= 1) {
+          this.accum -= 1;
+          for (const L of this.lanes) {
+            if (L.trail.length > 26) continue;
+            L.prevX = L.x; const nx = clamp(L.x - L.lr * L.df(L.x), -2.02, 2.02);
+            L.x = nx; L.hopT = 0; L.trail.push(nx);
+            if (L.lr > 0.8) for (let s = 0; s < 6; s++) this.sparks.push({ x: nx, y: L.f(nx), z: 0, slot: L.slot, vx: (Math.random() - 0.5) * 1.7, vy: Math.random() * 1.5, vz: (Math.random() - 0.5) * 0.8, life: 1, colKey: L.colKey });
+          }
+        }
+        for (const L of this.lanes) { L.hopT = Math.min(1, L.hopT + dt * 2.1); L.visX = lerp(L.prevX, L.x, easeCubic(L.hopT)); }
+        for (let i = this.sparks.length - 1; i >= 0; i--) { const s = this.sparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vy -= 3.2 * dt; s.life -= dt * 1.7; if (s.life <= 0) this.sparks.splice(i, 1); }
+      } else {
+        this.accum += dt * 9;
+        while (this.accum >= 1 && this.schedStep < 100) {
+          this.accum -= 1; this.schedStep++;
+          const lr = this.schedLR(this.schedStep);
+          const g = 1.9 * this.schedX + (this.schedStep < 30 ? Math.sin(this.schedStep * 0.95) * 0.14 : 0);
+          this.schedX = clamp(this.schedX - lr * g, -1.9, 1.9);
+          this.schedTrail.push({ x: this.schedX, ep: this.schedStep });
+          if (this.schedTrail.length > 60) this.schedTrail.shift();
+        }
+      }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh, wide } = rect;
+      if (this.sub === 'race') {
+        const yaw = -0.22 + Math.sin(this.t * 0.24) * 0.08, pitch = 0.22;
+        const colStep = wide ? rw / 3 : 0;
+        const sc = wide ? Math.min(colStep * 0.20, rh * 0.13) : Math.min(rw * 0.14, 58);
+        const center = slot => wide ? { sx: cx + slot * colStep, sy: cy + 16 } : { sx: cx, sy: rect.y0 + 70 + (slot + 1) * (rh - 90) / 2.2 };
+        this.lanes.forEach(L => {
+          const c = center(L.slot), rgb = P[L.colKey];
+          const pr = (x, y, z) => proj3D(x * 1.05, y * 0.72 - 1.15, z, yaw, pitch, c.sx, c.sy, sc, 9.8);
+          spotlight(ctx, c.sx, c.sy - 10, sc * 2.2, rgb, 0.13, 0.06);
+          for (let r = -3; r <= 3; r++) {
+            ctx.beginPath();
+            for (let i = 0; i <= 48; i++) { const x = -2 + (i / 48) * 4; const p = pr(x, L.f(x), r * 0.13); if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); }
+            ctx.strokeStyle = rgba(rgb, r === 0 ? 0.94 : 0.22); ctx.lineWidth = r === 0 ? 2.5 : 0.9; ctx.stroke();
+          }
+          const pm = pr(0, 0, 0); ctx.strokeStyle = rgba(P.cMint, 0.6); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(pm.sx, pm.sy, 6 * pm.p, 0, Math.PI * 2); ctx.stroke();
+          for (let k = 1; k < L.trail.length; k++) {
+            const a = L.trail[k - 1], b = L.trail[k], pa = pr(a, L.f(a), 0), pb = pr(b, L.f(b), 0);
+            const pmA = pr((a + b) * 0.5, Math.max(L.f(a), L.f(b)) + Math.min(1.0, Math.abs(b - a) * 0.36), 0);
+            ctx.strokeStyle = rgba(rgb, 0.25 + (k / L.trail.length) * 0.65); ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.quadraticCurveTo(pmA.sx, pmA.sy, pb.sx, pb.sy); ctx.stroke();
+          }
+          const cp = pr(L.visX, L.f(L.visX) + Math.sin(L.hopT * Math.PI) * Math.min(0.5, Math.abs(L.x - L.prevX) * 0.3), 0);
+          glowDot(ctx, cp.sx, cp.sy, 5, rgb);
+          ctx.textAlign = 'center'; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif'; ctx.fillStyle = rgba(rgb, 0.98);
+          ctx.fillText(L.name, c.sx, c.sy - sc * 2.15);
+          ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.fillStyle = P.muted;
+          ctx.fillText(`Loss ${L.f(L.x).toFixed(2)}`, c.sx, c.sy + sc * 1.38);
+        });
+        for (const s of this.sparks) {
+          const c = center(s.slot), ps = proj3D(s.x * 1.05, s.y * 0.72 - 1.15, s.z, yaw, pitch, c.sx, c.sy, sc, 9.8);
+          ctx.fillStyle = rgba(P[s.colKey], s.life); ctx.beginPath(); ctx.arc(ps.sx, ps.sy, 2.2 * s.life, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        const sc = Math.min(rw, rh) * 0.16;
+        const prL = (x, y, z) => proj3D(x, y, z, -0.2, 0.22, cx - rw * 0.24, cy + 16, sc, 10);
+        const prR = (x, y, z) => proj3D(x, y, z, 0.35 + Math.sin(this.t * 0.25) * 0.1, 0.32, cx + rw * 0.25, cy + 16, sc, 10);
+        for (let r = -4; r <= 4; r++) {
+          ctx.beginPath();
+          for (let ep = 0; ep <= 100; ep += 2) { const p = prL(-2 + (ep / 100) * 4, this.schedLR(ep) * 3.6 - 0.8, r * 0.14); if (ep === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); }
+          ctx.strokeStyle = rgba(P.cWarm, r === 0 ? 0.94 : 0.2); ctx.lineWidth = r === 0 ? 2.6 : 0.9; ctx.stroke();
+        }
+        const curLR = this.schedLR(this.schedStep);
+        const sh = prL(-2 + (this.schedStep / 100) * 4, curLR * 3.6 - 0.8, 0);
+        glowDot(ctx, sh.sx, sh.sy, 5.5, P.cWarm);
+        ctx.fillStyle = P.ink; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Warmup → 余弦退火', cx - rw * 0.24, cy - rh * 0.32);
+        for (let i = 1; i <= 8; i++) {
+          const rad = (i / 8) * 1.8, y = 0.52 * rad * rad - 0.85;
+          ctx.beginPath();
+          for (let j = 0; j <= 28; j++) { const a = (j / 28) * Math.PI * 2, p = prR(Math.cos(a) * rad, y, Math.sin(a) * rad); if (j === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); }
+          ctx.strokeStyle = rgba(i < 3 ? P.cMint : P.cPrimary, 0.26); ctx.stroke();
+        }
+        const bh = prR(Math.cos(this.schedStep * 0.28) * Math.abs(this.schedX), 0.52 * this.schedX * this.schedX - 0.85, Math.sin(this.schedStep * 0.28) * Math.abs(this.schedX));
+        glowDot(ctx, bh.sx, bh.sy, 5.5, P.cMint);
+        ctx.strokeStyle = rgba(P.cWarm, 0.4); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(sh.sx, sh.sy); ctx.lineTo(bh.sx, bh.sy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = P.ink; ctx.fillText('同步螺旋收束', cx + rw * 0.25, cy - rh * 0.32);
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 08: Chain Rule & Backpropagation Waterflow
+  // -------------------------------------------------------------------------
+  Scenes.backprop = {
+    dir: 'fwd', // 'fwd' | 'bwd'
+    t: 0,
+    x: 2.0, w1: 0.6, w2: 1.5, target: 4.0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw } = rect;
+      const span = Math.min(rw - 80, 620);
+      const xs = [cx - span * 0.5, cx - span * 0.16, cx + span * 0.18, cx + span * 0.5];
+      const hVal = this.x * this.w1, yHat = hVal * this.w2, loss = (yHat - this.target) ** 2;
+      const dL_dy = 2 * (yHat - this.target);
+      const dL_dw2 = dL_dy * hVal;
+      const dL_dh = dL_dy * this.w2;
+      const dL_dw1 = dL_dh * this.x;
+
+      const isBwd = this.dir === 'bwd';
+      const nodes = [
+        { lbl: `输入 x`, val: this.x.toFixed(1), col: P.cPrimary },
+        { lbl: `隐藏 h`, val: hVal.toFixed(2), col: P.cMint },
+        { lbl: `预测 ŷ`, val: yHat.toFixed(2), col: P.cWarm },
+        { lbl: `误差 L`, val: loss.toFixed(2), col: P.cRose },
+      ];
+      spotlight(ctx, cx, cy, span * 0.55, isBwd ? P.cRose : P.cMint, 0.14, 0.06);
+
+      // Edges + animated directional flow
+      const edgeLabels = isBwd
+        ? [`×w₁ 责任 ${dL_dw1.toFixed(2)}`, `×w₂ 责任 ${dL_dw2.toFixed(2)}`, `∂L/∂ŷ = ${dL_dy.toFixed(2)}`]
+        : [`× w₁ (${this.w1.toFixed(1)})`, `× w₂ (${this.w2.toFixed(1)})`, `目标=${this.target.toFixed(1)}`];
+
+      for (let i = 0; i < 3; i++) {
+        const a = xs[i] + 30, b = xs[i + 1] - 30;
+        const col = isBwd ? P.cRose : P.cMint;
+        ctx.strokeStyle = rgba(col, 0.65); ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(a, cy); ctx.lineTo(b, cy); ctx.stroke();
+        // Flowing light particles
+        for (let k = 0; k < 3; k++) {
+          let u = (this.t * 0.65 + k / 3) % 1;
+          if (isBwd) u = 1 - u;
+          glowDot(ctx, lerp(a, b, u), cy, 3.6, col);
+        }
+        ctx.fillStyle = rgba(col, 0.96); ctx.font = '600 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(edgeLabels[i], (a + b) * 0.5, cy - 22);
+      }
+
+      // Nodes
+      nodes.forEach((n, i) => {
+        ctx.fillStyle = P.cardBg; ctx.strokeStyle = rgba(n.col, 0.9); ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(xs[i], cy, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.ink; ctx.font = '700 14px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(n.val, xs[i], cy + 5);
+        ctx.fillStyle = P.muted; ctx.font = '12.5px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(n.lbl, xs[i], cy + 52);
+      });
+
+      ctx.textAlign = 'center'; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = isBwd ? P.rose : P.mint;
+      ctx.fillText(isBwd ? '← 反向传播：从误差出发，按链式法则把「责任」逐层倒推回去' : '→ 前向传播：从输入出发，一路乘加算出预测值与误差', cx, cy + 98);
+      if (isBwd) {
+        ctx.fillStyle = P.muted; ctx.font = '12px ui-monospace, Menlo, monospace';
+        ctx.fillText(`∂L/∂w₁ = ${dL_dy.toFixed(2)} × ${this.w2.toFixed(1)} × ${this.x.toFixed(1)} = ${dL_dw1.toFixed(2)}`, cx, cy + 122);
+      }
+    }
+  };
+})();
+
+</script>
+  <script>
+/* Chapters 3–5 (Pages 09–15): Activations, Loss Landscapes, Optimizers, Live MLP, Overfitting, Dropout & BatchNorm */
+(() => {
+  'use strict';
+  const { clamp, lerp, easeQuint, safeExp, sig, rgba, mulberry32, solveLinear, Palette, proj3D, glowDot, spotlight, AudioEngine, Scenes } = window.Atlas;
+
+  const ACTIVATIONS = [
+    { id: 'swish', name: 'Swish / SiLU', fn: x => x * sig(x), df: x => { const s = sig(x); return s + x * s * (1 - s); }, hueD: [255,198,92], hueL: [194,118,22], accD: [96,210,255], accL: [28,96,138] },
+    { id: 'gelu',  name: 'GELU',         fn: x => { const c = 0.7978845608; return 0.5 * x * (1 + Math.tanh(clamp(c * (x + 0.044715 * x * x * x), -20, 20))); }, df: x => { const c = 0.7978845608, u = clamp(c * (x + 0.044715 * x * x * x), -20, 20), t = Math.tanh(u); return 0.5 * (1 + t) + 0.5 * x * (1 - t * t) * c * (1 + 3 * 0.044715 * x * x); }, hueD: [110,231,255], hueL: [22,112,148], accD: [167,139,250], accL: [108,62,168] },
+    { id: 'mish',  name: 'Mish',         fn: x => x * Math.tanh(x > 20 ? x : Math.log(1 + safeExp(x))), df: x => { const t = Math.tanh(x > 20 ? x : Math.log(1 + safeExp(x))); return t + x * (1 - t * t) * sig(x); }, hueD: [192,132,252], hueL: [122,54,152], accD: [251,146,60], accL: [188,86,36] },
+    { id: 'relu',  name: 'ReLU',         fn: x => (x > 0 ? x : 0), df: x => (x > 0 ? 1 : 0), hueD: [255,118,92], hueL: [196,64,42], accD: [255,224,150], accL: [164,112,32] },
+    { id: 'leaky', name: 'Leaky ReLU',   fn: x => (x > 0 ? x : 0.12 * x), df: x => (x > 0 ? 1 : 0.12), hueD: [251,146,112], hueL: [178,78,42], accD: [120,220,200], accL: [32,128,114] },
+    { id: 'elu',   name: 'ELU',          fn: x => (x > 0 ? x : safeExp(x) - 1), df: x => (x > 0 ? 1 : safeExp(x)), hueD: [74,222,180], hueL: [22,134,108], accD: [125,211,252], accL: [38,104,152] },
+    { id: 'tanh',  name: 'Tanh',         fn: x => Math.tanh(clamp(x, -20, 20)), df: x => { const t = Math.tanh(clamp(x, -20, 20)); return 1 - t * t; }, hueD: [96,178,255], hueL: [32,92,172], accD: [255,168,120], accL: [184,92,52] },
+    { id: 'sigmoid', name: 'Sigmoid',    fn: x => sig(x), df: x => { const s = sig(x); return s * (1 - s); }, hueD: [248,164,198], hueL: [168,52,98], accD: [253,224,120], accL: [168,122,24] },
+    { id: 'sin',   name: 'Sin (SIREN)',  fn: x => Math.sin(2.1 * x), df: x => 2.1 * Math.cos(2.1 * x), hueD: [253,224,108], hueL: [176,118,18], accD: [56,218,224], accL: [22,128,134] },
+    { id: 'linear', name: 'Linear',      fn: x => 0.45 * x, df: () => 0.45, hueD: [186,198,220], hueL: [82,86,94], accD: [148,163,184], accL: [110,114,122] },
+  ];
+  window.Atlas.ACTIVATIONS = ACTIVATIONS;
+
+  // -------------------------------------------------------------------------
+  // Page 09: Stacked Linear vs Nonlinear
+  // -------------------------------------------------------------------------
+  Scenes.linearVsCurve = {
+    layers: 3, bend: true, t: 0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh, wide } = rect;
+      const gap = 22, cw = wide ? (rw - gap - 20) * 0.5 : rw - 16, ch = wide ? Math.min(rh * 0.72, 340) : Math.min((rh - gap) * 0.48, 200);
+      const lx = wide ? cx - cw - gap * 0.5 : cx - cw * 0.5, rx = wide ? cx + gap * 0.5 : lx;
+      const ly = wide ? cy - ch * 0.5 : rect.y0 + 10, ry = wide ? ly : ly + ch + gap;
+      const evalLin = x => { let v = x; for (let i = 0; i < this.layers; i++) v = 0.88 * v + 0.12; return v; };
+      const evalNon = x => { let v = x; for (let i = 0; i < this.layers; i++) v = Math.sin(v * 1.45 + 0.2 * i) * 1.35 + 0.15 * v; return v; };
+
+      const drawBox = (x0, y0, title, sub, colRGB, fn) => {
+        ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 18); ctx.fillStyle = P.cardBg; ctx.fill();
+        ctx.strokeStyle = rgba(colRGB, 0.5); ctx.lineWidth = 1.4; ctx.stroke(); ctx.clip();
+        const mx = u => x0 + 24 + ((u + 2.5) / 5) * (cw - 48), my = v => y0 + ch * 0.54 - clamp(v, -2.5, 2.5) * (ch * 0.15);
+        ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(x0 + 16, my(0)); ctx.lineTo(x0 + cw - 16, my(0)); ctx.stroke();
+        ctx.strokeStyle = rgba(colRGB, 0.96); ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 80; i++) { const u = -2.5 + (i / 80) * 5; const px = mx(u), py = my(fn(u)); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.stroke();
+        ctx.fillStyle = rgba(colRGB, 0.98); ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(title, x0 + cw * 0.5, y0 + 28);
+        ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(sub, x0 + cw * 0.5, y0 + ch - 16);
+        ctx.restore();
+      };
+      drawBox(lx, ly, `叠加 ${this.layers} 层纯直线（无激活）`, '结果依然是一条僵硬直线！', P.cRose, evalLin);
+      drawBox(rx, ry, `叠加 ${this.layers} 层非线性激活`, this.bend ? '自由弯曲，表达复杂规律！' : '（点击右侧开关开启弯曲）', this.bend ? P.cMint : P.cPrimary, this.bend ? evalNon : evalLin);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 10: 3D Morphing Activation Manifold (29 silk ribbons + photons)
+  // -------------------------------------------------------------------------
+  Scenes.activations3D = {
+    curIdx: 0, prevIdx: 0, morphT: 1, time: 0, probeX: 0, probeAuto: true, particles: [],
+    init() {
+      this.particles = Array.from({ length: 200 }, () => ({ x: -4.6 + Math.random() * 9.2, z: -1 + Math.random() * 2, speed: 0.55 + Math.random() * 0.85, size: 1.0 + Math.random() * 1.8, trail: [] }));
+    },
+    select(i) {
+      i = ((i % ACTIVATIONS.length) + ACTIVATIONS.length) % ACTIVATIONS.length;
+      if (i === this.curIdx && this.morphT >= 1) return;
+      this.prevIdx = this.curIdx; this.curIdx = i; this.morphT = 0;
+      AudioEngine.chime(i % 8, 0.07, 1.3);
+    },
+    sample(x) {
+      const e = easeQuint(this.morphT), a0 = ACTIVATIONS[this.prevIdx], a1 = ACTIVATIONS[this.curIdx];
+      return { y: lerp(a0.fn(x), a1.fn(x), e), dy: lerp(a0.df(x), a1.df(x), e) };
+    },
+    step(dt) {
+      this.time += dt;
+      if (this.morphT < 1) this.morphT = Math.min(1, this.morphT + dt * 1.15);
+      if (this.probeAuto) this.probeX = Math.sin(this.time * 0.58) * 3.6;
+      for (const p of this.particles) {
+        const s = this.sample(p.x);
+        p.x += dt * p.speed * (0.10 + 1.38 * clamp(Math.abs(s.dy), 0, 1.8)) * 1.25;
+        if (p.x > 4.6) { p.x = -4.6; p.trail.length = 0; }
+        p.trail.push([p.x, s.y, p.z, clamp(Math.abs(s.dy), 0, 1.6)]);
+        if (p.trail.length > 9) p.trail.shift();
+      }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const e = easeQuint(this.morphT), a0 = ACTIVATIONS[this.prevIdx], a1 = ACTIVATIONS[this.curIdx];
+      const cA = (Palette.isLight ? a1.hueL : a1.hueD).map((v, i) => Math.round(lerp((Palette.isLight ? a0.hueL : a0.hueD)[i], v, e)));
+      const cB = (Palette.isLight ? a1.accL : a1.accD).map((v, i) => Math.round(lerp((Palette.isLight ? a0.accL : a0.accD)[i], v, e)));
+      const yaw = Math.sin(this.time * 0.24) * 0.28, pitch = 0.30 + Math.cos(this.time * 0.18) * 0.06;
+      const sc = Math.min(rw, rh) * 0.148;
+      const pr = (x, y, z) => proj3D(x, y, z, yaw, pitch, cx, cy + 16, sc, 11.2);
+      spotlight(ctx, cx, cy, Math.min(rw, rh) * 0.52, cA, 0.17, 0.09);
+
+      // Floor grid
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+      for (let gx = -4; gx <= 4; gx++) { const a = pr(gx, -1.6, -2), b = pr(gx, -1.6, 2); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+      for (let gz = -2; gz <= 2; gz += 0.67) { const a = pr(-4, -1.6, gz), b = pr(4, -1.6, gz); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+      // Principal axes
+      const xL = pr(-4.8, 0, 0), xR = pr(4.8, 0, 0), yB = pr(0, -1.7, 0), yT = pr(0, 2.7, 0);
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(xL.sx, xL.sy); ctx.lineTo(xR.sx, xR.sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(yB.sx, yB.sy); ctx.lineTo(yT.sx, yT.sy); ctx.stroke();
+
+      // 25 depth silk ribbons
+      const numR = 25, steps = 82;
+      for (let r = 0; r < numR; r++) {
+        const zn = (r / (numR - 1)) * 2 - 1, z = zn * 2.1, isC = r === 12;
+        const fade = 1 - Math.pow(Math.abs(zn), 1.65) * 0.80;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = -4.6 + (i / steps) * 9.2, s = this.sample(x);
+          const pt = pr(x, clamp(s.y, -2.0, 3.1) * 0.78 + Math.sin(x * 0.9 - this.time * 1.4 + zn * 2) * 0.04 * Math.abs(zn) + clamp(s.dy, -1.4, 2) * zn * 0.13, z);
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        const mix = (zn + 1) * 0.5;
+        const cr = Math.round(lerp(cB[0], cA[0], mix)), cg = Math.round(lerp(cB[1], cA[1], mix)), cb = Math.round(lerp(cB[2], cA[2], mix));
+        if (isC) {
+          if (!Palette.isLight) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(cA, 0.34); ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = 'rgba(255,250,236,0.95)'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore(); }
+          else { ctx.strokeStyle = rgba(cA, 0.98); ctx.lineWidth = 2.8; ctx.stroke(); }
+        } else { ctx.strokeStyle = rgba([cr, cg, cb], (Palette.isLight ? 0.36 : 0.34) * fade); ctx.lineWidth = 0.85 + fade * 0.5; ctx.stroke(); }
+      }
+
+      // Derivative dashed twin line
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.beginPath();
+      for (let i = 0; i <= steps; i++) { const x = -4.6 + (i / steps) * 9.2, pt = pr(x, clamp(this.sample(x).dy, -1.6, 2.4) * 0.62, -0.5); if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy); }
+      ctx.strokeStyle = rgba(cB, 0.72); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+
+      // Gradient-modulated signal photons
+      ctx.save(); if (!Palette.isLight) ctx.globalCompositeOperation = 'lighter';
+      for (const p of this.particles) {
+        if (p.trail.length < 2) continue;
+        const last = p.trail[p.trail.length - 1], en = clamp(last[3] / 1.05, 0.10, 1.0), z = last[2] * 1.95;
+        ctx.beginPath();
+        for (let k = 0; k < p.trail.length; k++) { const tp = p.trail[k], pt = pr(tp[0], clamp(tp[1], -2.0, 3.1) * 0.78 + clamp(tp[3], -1.4, 2) * tp[2] * 0.13, z); if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy); }
+        ctx.strokeStyle = rgba(cA, en * 0.52); ctx.lineWidth = p.size * 0.72; ctx.stroke();
+        const hd = pr(last[0], clamp(last[1], -2.0, 3.1) * 0.78 + clamp(last[3], -1.4, 2) * last[2] * 0.13, z);
+        ctx.fillStyle = Palette.isLight ? rgba(cA, 0.35 + en * 0.6) : `rgba(255,248,224,${0.2 + en * 0.78})`;
+        ctx.beginPath(); ctx.arc(hd.sx, hd.sy, p.size * hd.p * (0.65 + en * 0.5), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // Probe tangent dot
+      const px = clamp(this.probeX, -4.4, 4.4), ps = this.sample(px), py = clamp(ps.y, -2, 3.1) * 0.78;
+      const pn = pr(px, py, 0), t1 = pr(px - 1, py - ps.dy * 0.78, 0), t2 = pr(px + 1, py + ps.dy * 0.78, 0);
+      ctx.strokeStyle = Palette.isLight ? rgba(cB, 0.92) : '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy); ctx.lineTo(t2.sx, t2.sy); ctx.stroke();
+      glowDot(ctx, pn.sx, pn.sy, 4.8, cA);
+      ctx.textAlign = 'center'; ctx.font = '600 12.5px ui-monospace, Menlo, monospace'; ctx.fillStyle = P.ink;
+      ctx.fillText(`${a1.name}   ·   x=${px.toFixed(2)}   f(x)=${ps.y.toFixed(2)}   f′(x)=${ps.dy.toFixed(2)}`, cx, rect.y0 + 20);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 11 & 12: 3D Loss Landscapes & 6 Concurrent Optimizers
+  // -------------------------------------------------------------------------
+  const OPTIMIZERS = [
+    { id: 'sgd',      name: 'SGD',      cn: '只看坡度', cD: '#fb7185', cL: '#c83349', on: true },
+    { id: 'momentum', name: 'Momentum', cn: '惯性滑行', cD: '#fbbf24', cL: '#b8760e', on: true },
+    { id: 'nesterov', name: 'Nesterov', cn: '提前看路', cD: '#f97316', cL: '#c24e0c', on: true },
+    { id: 'adagrad',  name: 'AdaGrad',  cn: '步幅渐小', cD: '#c084fc', cL: '#7a3ab8', on: true },
+    { id: 'rmsprop',  name: 'RMSProp',  cn: '避开陡壁', cD: '#38bdf8', cL: '#136fa6', on: true },
+    { id: 'adam',     name: 'Adam',     cn: '惯性+自适应', cD: '#34d399', cL: '#0f8660', on: true },
+  ];
+  const LANDSCAPES = [
+    { id: 'rosenbrock', name: '香蕉谷', D: { xMin: -2.1, xMax: 2.1, yMin: -0.9, yMax: 2.9 }, start: [-1.35, 1.9], minima: [[1, 1]],
+      fn: (x, y) => (1 - x) ** 2 + 40 * (y - x * x) ** 2,
+      grad: (x, y) => [-2 * (1 - x) - 160 * x * (y - x * x), 80 * (y - x * x)],
+      ht: z => Math.log(1 + z * 0.28) * 0.62, lr: { sgd: 0.0024, momentum: 0.0017, nesterov: 0.0018, adagrad: 0.30, rmsprop: 0.042, adam: 0.075 } },
+    { id: 'himmelblau', name: '四极花瓣', D: { xMin: -4.6, xMax: 4.6, yMin: -4.6, yMax: 4.6 }, start: [-0.28, -0.32], minima: [[3,2],[-2.805,3.131],[-3.779,-3.283],[3.584,-1.848]],
+      fn: (x, y) => (x * x + y - 11) ** 2 + (x + y * y - 7) ** 2,
+      grad: (x, y) => [4 * x * (x * x + y - 11) + 2 * (x + y * y - 7), 2 * (x * x + y - 11) + 4 * y * (x + y * y - 7)],
+      ht: z => Math.log(1 + z * 0.12) * 0.56, lr: { sgd: 0.011, momentum: 0.009, nesterov: 0.009, adagrad: 0.55, rmsprop: 0.09, adam: 0.14 } },
+    { id: 'saddle', name: '鞍点涟漪', D: { xMin: -3.4, xMax: 3.4, yMin: -3.4, yMax: 3.4 }, start: [0.06, 0.04], minima: [[0,-1.85],[0,1.85]],
+      fn: (x, y) => Math.max(0, 0.25 * (x * x - y * y) + 0.06 * (x ** 4 + y ** 4) + 0.5 * Math.sin(1.4 * x) * Math.cos(1.4 * y) + 1.25),
+      grad: (x, y) => [0.5 * x + 0.24 * x ** 3 + 0.7 * Math.cos(1.4 * x) * Math.cos(1.4 * y), -0.5 * y + 0.24 * y ** 3 - 0.7 * Math.sin(1.4 * x) * Math.sin(1.4 * y)],
+      ht: z => Math.pow(Math.max(0, z), 0.72) * 0.72, lr: { sgd: 0.045, momentum: 0.028, nesterov: 0.028, adagrad: 0.22, rmsprop: 0.055, adam: 0.085 } },
+  ];
+  window.Atlas.OPTIMIZERS = OPTIMIZERS;
+  window.Atlas.LANDSCAPES = LANDSCAPES;
+
+  Scenes.optimizers3D = {
+    landIdx: 0, showRunners: true, yaw: -0.72, pitch: 0.62, speed: 1.0, stepCount: 0, accum: 0, time: 0, runners: [], cache: null,
+    init() { this.load(0); },
+    load(idx) {
+      this.landIdx = ((idx % LANDSCAPES.length) + LANDSCAPES.length) % LANDSCAPES.length;
+      const L = LANDSCAPES[this.landIdx], N = 36, verts = []; let minH = Infinity, maxH = -Infinity;
+      for (let iy = 0; iy < N; iy++) {
+        const row = [], v = iy / (N - 1), y = lerp(L.D.yMin, L.D.yMax, v);
+        for (let ix = 0; ix < N; ix++) {
+          const u = ix / (N - 1), x = lerp(L.D.xMin, L.D.xMax, u), z = L.fn(x, y), h = L.ht(z);
+          if (h < minH) minH = h; if (h > maxH) maxH = h;
+          row.push({ x, y, wx: (u - 0.5) * 6.0, wy: (v - 0.5) * 6.0, h });
+        }
+        verts.push(row);
+      }
+      this.cache = { N, verts, minH, maxH };
+      this.spawn(L.start[0], L.start[1]);
+    },
+    spawn(x0, y0) {
+      const L = LANDSCAPES[this.landIdx]; this.stepCount = 0; this.accum = 0;
+      this.runners = OPTIMIZERS.map(o => ({ o, x: x0, y: y0, vx: 0, vy: 0, m1x: 0, m1y: 0, m2x: 0, m2y: 0, gxS: 0, gyS: 0, t: 0, loss: L.fn(x0, y0), trail: [{ x: x0, y: y0 }] }));
+    },
+    stepOpt() {
+      const L = LANDSCAPES[this.landIdx], D = L.D; this.stepCount++;
+      for (const r of this.runners) {
+        if (!r.o.on) continue; r.t++; const lr = L.lr[r.o.id], eps = 1e-8; let nx = r.x, ny = r.y;
+        if (r.o.id === 'nesterov') {
+          let [gx, gy] = L.grad(r.x + 0.88 * r.vx, r.y + 0.88 * r.vy), gn = Math.hypot(gx, gy); if (gn > 120) { gx *= 120 / gn; gy *= 120 / gn; }
+          r.vx = 0.88 * r.vx - lr * gx; r.vy = 0.88 * r.vy - lr * gy; nx = r.x + r.vx; ny = r.y + r.vy;
+        } else {
+          let [gx, gy] = L.grad(r.x, r.y), gn = Math.hypot(gx, gy); if (gn > 120) { gx *= 120 / gn; gy *= 120 / gn; }
+          if (r.o.id === 'sgd') { nx = r.x - lr * gx; ny = r.y - lr * gy; }
+          else if (r.o.id === 'momentum') { r.vx = 0.9 * r.vx - lr * gx; r.vy = 0.9 * r.vy - lr * gy; nx = r.x + r.vx; ny = r.y + r.vy; }
+          else if (r.o.id === 'adagrad') { r.gxS += gx * gx; r.gyS += gy * gy; nx = r.x - lr * gx / (Math.sqrt(r.gxS) + eps); ny = r.y - lr * gy / (Math.sqrt(r.gyS) + eps); }
+          else if (r.o.id === 'rmsprop') { r.gxS = 0.9 * r.gxS + 0.1 * gx * gx; r.gyS = 0.9 * r.gyS + 0.1 * gy * gy; nx = r.x - lr * gx / (Math.sqrt(r.gxS) + eps); ny = r.y - lr * gy / (Math.sqrt(r.gyS) + eps); }
+          else { r.m1x = 0.9 * r.m1x + 0.1 * gx; r.m1y = 0.9 * r.m1y + 0.1 * gy; r.m2x = 0.999 * r.m2x + 0.001 * gx * gx; r.m2y = 0.999 * r.m2y + 0.001 * gy * gy; nx = r.x - lr * (r.m1x / (1 - 0.9 ** r.t)) / (Math.sqrt(r.m2x / (1 - 0.999 ** r.t)) + eps); ny = r.y - lr * (r.m1y / (1 - 0.9 ** r.t)) / (Math.sqrt(r.m2y / (1 - 0.999 ** r.t)) + eps); }
+        }
+        const dx = nx - r.x, dy = ny - r.y, d = Math.hypot(dx, dy); if (d > 0.4) { nx = r.x + dx * 0.4 / d; ny = r.y + dy * 0.4 / d; }
+        r.x = clamp(nx, D.xMin + 0.05, D.xMax - 0.05); r.y = clamp(ny, D.yMin + 0.05, D.yMax - 0.05);
+        r.loss = L.fn(r.x, r.y); r.trail.push({ x: r.x, y: r.y }); if (r.trail.length > 140) r.trail.shift();
+      }
+    },
+    step(dt) {
+      this.time += dt; this.yaw += dt * 0.08;
+      if (this.showRunners) {
+        this.accum += dt * 20 * this.speed; let g = 0;
+        while (this.accum >= 1 && g < 4) { this.accum -= 1; g++; if (this.stepCount < 420) this.stepOpt(); }
+      }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect, L = LANDSCAPES[this.landIdx], { N, verts, minH, maxH } = this.cache;
+      const sc = Math.min(rw, rh) * 0.145, hr = Math.max(0.01, maxH - minH);
+      const pr = (wx, wy, wz) => {
+        const cyw = Math.cos(this.yaw), syw = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+        const rx = wx * cyw - wy * syw, ry = wx * syw + wy * cyw, rz = wz - 0.6;
+        const yr = ry * cp - rz * sp, zr = ry * sp + rz * cp, persp = 10.6 / (10.6 + zr);
+        return { sx: cx + rx * sc * persp, sy: cy + 16 - yr * sc * 0.72 * persp - rz * sc * 0.52 * persp, depth: zr };
+      };
+      const prDom = (x, y, ex) => pr(((x - L.D.xMin) / (L.D.xMax - L.D.xMin) - 0.5) * 6.0, ((y - L.D.yMin) / (L.D.yMax - L.D.yMin) - 0.5) * 6.0, L.ht(L.fn(x, y)) + ex);
+      const proj = verts.map(row => row.map(v => pr(v.wx, v.wy, v.h)));
+      const quads = [];
+      for (let iy = 0; iy < N - 1; iy++) for (let ix = 0; ix < N - 1; ix++) {
+        const p0 = proj[iy][ix], p1 = proj[iy][ix+1], p2 = proj[iy+1][ix+1], p3 = proj[iy+1][ix];
+        const hn = clamp(((verts[iy][ix].h + verts[iy][ix+1].h + verts[iy+1][ix+1].h + verts[iy+1][ix].h) * 0.25 - minH) / hr, 0, 1);
+        const sh = clamp(0.55 + (verts[iy][ix+1].h - verts[iy][ix].h) * 1.3 - (verts[iy+1][ix].h - verts[iy][ix].h) * 1.1, 0.2, 1);
+        quads.push({ p0, p1, p2, p3, depth: (p0.depth + p1.depth + p2.depth + p3.depth) * 0.25, hn, sh, ix, iy });
+      }
+      quads.sort((a, b) => b.depth - a.depth);
+      for (const q of quads) {
+        const r = clamp(Math.round(lerp(P.surfA[0], P.surfB[0], q.hn) * (0.72 + q.sh * 0.36)), 0, 255);
+        const g = clamp(Math.round(lerp(P.surfA[1], P.surfB[1], q.hn) * (0.72 + q.sh * 0.36)), 0, 255);
+        const b = clamp(Math.round(lerp(P.surfA[2], P.surfB[2], q.hn) * (0.72 + q.sh * 0.36)), 0, 255);
+        ctx.beginPath(); ctx.moveTo(q.p0.sx, q.p0.sy); ctx.lineTo(q.p1.sx, q.p1.sy); ctx.lineTo(q.p2.sx, q.p2.sy); ctx.lineTo(q.p3.sx, q.p3.sy); ctx.closePath();
+        ctx.fillStyle = `rgba(${r},${g},${b},${Palette.isLight ? 0.88 : 0.83})`; ctx.fill();
+        if (q.ix % 4 === 0 || q.iy % 4 === 0) { ctx.strokeStyle = q.hn < 0.45 ? rgba(P.cPrimary, 0.2) : rgba(P.cWarm, 0.22); ctx.lineWidth = 0.65; ctx.stroke(); }
+      }
+      for (const [mx, my] of L.minima) {
+        const pm = prDom(mx, my, 0.04); glowDot(ctx, pm.sx, pm.sy, 4.5, P.cMint);
+        if (!this.showRunners) { ctx.fillStyle = P.mint; ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('最低谷底（目标答案）', pm.sx, pm.sy - 14); }
+      }
+      if (this.showRunners) {
+        ctx.save(); if (!Palette.isLight) ctx.globalCompositeOperation = 'lighter';
+        for (const r of this.runners) {
+          if (!r.o.on || r.trail.length < 2) continue;
+          const col = Palette.isLight ? r.o.cL : r.o.cD;
+          for (let i = 1; i < r.trail.length; i++) {
+            const age = i / (r.trail.length - 1), p0 = prDom(r.trail[i - 1].x, r.trail[i - 1].y, 0.04), p1 = prDom(r.trail[i].x, r.trail[i].y, 0.04);
+            ctx.strokeStyle = col; ctx.globalAlpha = Math.pow(age, 1.35) * 0.9; ctx.lineWidth = 0.9 + age * 2.6;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+        for (const r of this.runners) {
+          if (!r.o.on) continue;
+          const col = Palette.isLight ? r.o.cL : r.o.cD, pt = prDom(r.x, r.y, 0.06);
+          ctx.fillStyle = Palette.isLight ? col : '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        // Compact legend strip at top
+        ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        const stepX = Math.min(100, rw / 6.2), xStart = cx - stepX * 2.5;
+        OPTIMIZERS.forEach((o, i) => {
+          const lx = xStart + i * stepX, ly = rect.y0 + 18;
+          ctx.fillStyle = Palette.isLight ? o.cL : o.cD;
+          ctx.globalAlpha = o.on ? 1 : 0.3;
+          ctx.fillText(`● ${o.name}`, lx, ly);
+          ctx.globalAlpha = 1;
+        });
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 13: Live Pure-JS MLP (Spiral / Circle / XOR + Duel Mode)
+  // -------------------------------------------------------------------------
+  const ACT_MAP = {
+    tanh: { fn: x => Math.tanh(clamp(x, -15, 15)), df: (x, y) => 1 - y * y },
+    sigmoid: { fn: x => sig(x), df: (x, y) => y * (1 - y) },
+    relu: { fn: x => (x > 0 ? x : 0), df: x => (x > 0 ? 1 : 0) },
+    swish: { fn: x => x * sig(x), df: x => { const s = sig(x); return s + x * s * (1 - s); } },
+    gelu: { fn: ACTIVATIONS[1].fn, df: x => ACTIVATIONS[1].df(x) },
+    sin: { fn: x => Math.sin(x), df: x => Math.cos(x) },
+  };
+  function genDS(type, seed = 2026) {
+    const rng = mulberry32(seed), pts = [], n = 64;
+    const g = () => Math.sqrt(-2 * Math.log(Math.max(1e-6, rng()))) * Math.cos(2 * Math.PI * rng());
+    if (type === 'spiral') for (let i = 0; i < n; i++) { const t = i / n, r = 0.14 + t * 0.84, a = t * 2.35 * Math.PI; pts.push({ x: r * Math.sin(a) + g() * 0.03, y: r * Math.cos(a) + g() * 0.03, label: 1 }); pts.push({ x: -r * Math.sin(a) + g() * 0.03, y: -r * Math.cos(a) + g() * 0.03, label: 0 }); }
+    else if (type === 'circle') for (let i = 0; i < n; i++) { const a1 = rng() * Math.PI * 2, r1 = 0.18 + rng() * 0.25; pts.push({ x: r1 * Math.cos(a1), y: r1 * Math.sin(a1), label: 1 }); const a2 = rng() * Math.PI * 2, r2 = 0.68 + rng() * 0.26; pts.push({ x: r2 * Math.cos(a2), y: r2 * Math.sin(a2), label: 0 }); }
+    else for (let i = 0; i < n; i++) { const s1 = rng() > 0.5 ? 1 : -1; pts.push({ x: s1 * (0.24 + rng() * 0.62), y: s1 * (0.24 + rng() * 0.62), label: 1 }); const s2 = rng() > 0.5 ? 1 : -1; pts.push({ x: s2 * (0.24 + rng() * 0.62), y: -s2 * (0.24 + rng() * 0.62), label: 0 }); }
+    return pts;
+  }
+  class LiveMLP {
+    constructor(actId, optId, seed = 2026) {
+      this.sizes = [2, 12, 12, 1]; this.actId = actId; this.optId = optId; this.epoch = 0; this.loss = 0.693; this.acc = 0.5;
+      this.off = document.createElement('canvas'); this.off.width = 56; this.off.height = 56; this.octx = this.off.getContext('2d'); this.img = this.octx.createImageData(56, 56);
+      this.la = this.sizes.map(s => new Float32Array(s)); this.resetWeights(seed);
+    }
+    resetWeights(seed) {
+      const rng = mulberry32(seed), g = () => Math.sqrt(-2 * Math.log(Math.max(1e-6, rng()))) * Math.cos(2 * Math.PI * rng());
+      this.W = []; this.b = []; this.mW = []; this.vW = []; this.mb = []; this.vb = [];
+      for (let l = 0; l < 3; l++) {
+        const ni = this.sizes[l], no = this.sizes[l + 1], sc = this.actId === 'sin' && l === 0 ? 3.2 : Math.sqrt(2 / (ni + no));
+        const Wl = new Float32Array(no * ni); for (let i = 0; i < Wl.length; i++) Wl[i] = g() * sc;
+        this.W.push(Wl); this.b.push(new Float32Array(no)); this.mW.push(new Float32Array(Wl.length)); this.vW.push(new Float32Array(Wl.length)); this.mb.push(new Float32Array(no)); this.vb.push(new Float32Array(no));
+      }
+      this.t = 0; this.epoch = 0;
+    }
+    forward(x0, x1, cache = false) {
+      const act = ACT_MAP[this.actId]; let ap = this.la[0]; ap[0] = x0; ap[1] = x1;
+      const zs = cache ? [] : null, as = cache ? [new Float32Array([x0, x1])] : null;
+      for (let l = 0; l < 3; l++) {
+        const ni = this.sizes[l], no = this.sizes[l + 1], Wl = this.W[l], bl = this.b[l], ac = this.la[l + 1], zl = cache ? new Float32Array(no) : null;
+        for (let o = 0; o < no; o++) { let s = bl[o], off = o * ni; for (let i = 0; i < ni; i++) s += Wl[off + i] * ap[i]; if (cache) zl[o] = s; ac[o] = l === 2 ? sig(s) : act.fn(s); }
+        if (cache) { zs.push(zl); as.push(new Float32Array(ac)); } ap = ac;
+      }
+      return cache ? { out: ap[0], zs, as } : ap[0];
+    }
+    trainEpoch(data) {
+      const act = ACT_MAP[this.actId], n = data.length, gW = this.W.map(w => new Float32Array(w.length)), gb = this.b.map(b => new Float32Array(b.length));
+      let ls = 0, ok = 0;
+      for (const pt of data) {
+        const { out, zs, as } = this.forward(pt.x, pt.y, true), p = clamp(out, 1e-6, 1 - 1e-6);
+        ls += -(pt.label * Math.log(p) + (1 - pt.label) * Math.log(1 - p)); if ((p >= 0.5 ? 1 : 0) === pt.label) ok++;
+        let d = new Float32Array([out - pt.label]);
+        for (let l = 2; l >= 0; l--) {
+          const ni = this.sizes[l], no = this.sizes[l + 1], ai = as[l], gWl = gW[l], gbl = gb[l];
+          for (let o = 0; o < no; o++) { gbl[o] += d[o]; for (let i = 0; i < ni; i++) gWl[o * ni + i] += d[o] * ai[i]; }
+          if (l > 0) { const nd = new Float32Array(ni), Wl = this.W[l], zp = zs[l - 1], ap = as[l]; for (let i = 0; i < ni; i++) { let s = 0; for (let o = 0; o < no; o++) s += Wl[o * ni + i] * d[o]; nd[i] = s * act.df(zp[i], ap[i]); } d = nd; }
+        }
+      }
+      this.t++; this.epoch++; const inv = 1 / n, lr = this.optId === 'sgd' ? 0.22 : 0.048;
+      const upd = (a, g, m, v) => { for (let i = 0; i < a.length; i++) { const gv = clamp(g[i] * inv, -8, 8); if (this.optId === 'sgd') a[i] -= lr * gv; else { m[i] = 0.9 * m[i] + 0.1 * gv; v[i] = 0.999 * v[i] + 0.001 * gv * gv; a[i] -= lr * (m[i] / (1 - 0.9 ** this.t)) / (Math.sqrt(v[i] / (1 - 0.999 ** this.t)) + 1e-8); } } };
+      for (let l = 0; l < 3; l++) { upd(this.W[l], gW[l], this.mW[l], this.vW[l]); upd(this.b[l], gb[l], this.mb[l], this.vb[l]); }
+      this.loss = ls * inv; this.acc = ok * inv;
+    }
+    paint() {
+      const P = Palette.P, sz = 56, d = this.img.data, bg = Palette.isLight ? [245,241,232] : [6,10,20];
+      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
+        const p = this.forward(-1.15 + (x / (sz - 1)) * 2.3, 1.15 - (y / (sz - 1)) * 2.3, false), i = (y * sz + x) * 4;
+        const tgt = p >= 0.5 ? P.classA : P.classB, mx = Math.pow(Math.abs(p - 0.5) * 2, 0.8) * 0.5;
+        d[i] = Math.round(lerp(bg[0], tgt[0], mx)); d[i+1] = Math.round(lerp(bg[1], tgt[1], mx)); d[i+2] = Math.round(lerp(bg[2], tgt[2], mx)); d[i+3] = 255;
+      }
+      this.octx.putImageData(this.img, 0, 0);
+    }
+  }
+  Scenes.liveMLP = {
+    ds: 'spiral', duel: true, data: [], netA: null, netB: null, accum: 0,
+    init() { this.reset(); },
+    reset() { this.data = genDS(this.ds, 2026); this.netA = new LiveMLP('swish', 'adam', 2026); this.netB = new LiveMLP('sigmoid', 'sgd', 2026); this.accum = 0; },
+    step(dt) {
+      this.accum += dt * 32; let l = 0;
+      while (this.accum >= 1 && l < 4) { this.accum -= 1; l++; if (this.netA.epoch < 900) this.netA.trainEpoch(this.data); if (this.duel && this.netB.epoch < 900) this.netB.trainEpoch(this.data); }
+    },
+    drawBox(ctx, net, x, y, s, lbl) {
+      const P = Palette.P;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 18); ctx.clip();
+      net.paint(); ctx.imageSmoothingEnabled = true; ctx.drawImage(net.off, x, y, s, s);
+      for (const pt of this.data) {
+        const px = x + ((pt.x + 1.15) / 2.3) * s, py = y + ((1.15 - pt.y) / 2.3) * s;
+        ctx.fillStyle = rgba(pt.label === 1 ? P.classA : P.classB, 1); ctx.strokeStyle = Palette.isLight ? '#fff' : '#080e18'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = Palette.isLight ? 'rgba(252,250,244,0.85)' : 'rgba(6,10,20,0.76)';
+      ctx.beginPath(); ctx.roundRect(x + 12, y + 12, Math.min(s - 24, 210), 40, 12); ctx.fill();
+      ctx.fillStyle = P.ink; ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'left'; ctx.fillText(lbl, x + 22, y + 29);
+      ctx.fillStyle = P.muted; ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.fillText(`EP ${net.epoch} · Acc ${(net.acc * 100).toFixed(1)}%`, x + 22, y + 45);
+      ctx.restore();
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x, y, s, s, 18); ctx.stroke();
+    },
+    render(ctx, w, h, rect) {
+      const { cx, cy, rw, rh, wide } = rect;
+      if (!this.duel) { const s = Math.min(rw - 24, rh - 24, 420); this.drawBox(ctx, this.netA, cx - s * 0.5, cy - s * 0.5, s, 'Swish + Adam'); }
+      else {
+        const gap = 18;
+        if (wide) { const s = Math.min((rw - gap - 20) * 0.5, rh - 20, 380); this.drawBox(ctx, this.netA, cx - s - gap * 0.5, cy - s * 0.5, s, 'Swish + Adam'); this.drawBox(ctx, this.netB, cx + gap * 0.5, cy - s * 0.5, s, 'Sigmoid + SGD'); }
+        else { const s = Math.min(rw - 20, (rh - gap - 10) * 0.5); this.drawBox(ctx, this.netA, cx - s * 0.5, rect.y0 + 4, s, 'Swish + Adam'); this.drawBox(ctx, this.netB, cx - s * 0.5, rect.y0 + 4 + s + gap, s, 'Sigmoid + SGD'); }
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 14: 3D Liquid Overfitting Ribbon + Residual Lasers
+  // -------------------------------------------------------------------------
+  Scenes.overfit3D = {
+    seed: 108, degree: 3, useL2: false, t: 0, train: [], test: [], targetY: new Float32Array(96), curY: new Float32Array(96), trainMSE: 0, testMSE: 0,
+    init() { this.resample(); this.curY.set(this.targetY); },
+    resample() {
+      const rng = mulberry32(this.seed), g = () => Math.sqrt(-2 * Math.log(Math.max(1e-6, rng()))) * Math.cos(2 * Math.PI * rng());
+      this.train = Array.from({ length: 12 }, (_, i) => { const x = -0.95 + (i / 11) * 1.9 + (rng() - 0.5) * 0.04; return { x, y: Math.sin(Math.PI * x) + g() * 0.22 }; });
+      this.test = Array.from({ length: 10 }, (_, i) => { const x = -0.86 + (i / 9) * 1.72 + (rng() - 0.5) * 0.08; return { x, y: Math.sin(Math.PI * x) + g() * 0.20 }; });
+      this.solve();
+    },
+    solve() {
+      const d = Math.round(clamp(this.degree, 1, 10)), m = d + 1, lam = this.useL2 ? 0.34 : 1e-6;
+      const A = Array.from({ length: m }, () => new Array(m).fill(0)), b = new Array(m).fill(0);
+      for (const p of this.train) { const phi = Array.from({ length: m }, (_, k) => Math.pow(p.x, k)); for (let i = 0; i < m; i++) { b[i] += phi[i] * p.y; for (let j = 0; j < m; j++) A[i][j] += phi[i] * phi[j]; } }
+      for (let i = 1; i < m; i++) A[i][i] += lam;
+      const w = solveLinear(A, b), pred = x => w.reduce((s, wk, k) => s + wk * Math.pow(x, k), 0);
+      this.trainMSE = this.train.reduce((s, p) => s + (pred(p.x) - p.y) ** 2, 0) / this.train.length;
+      this.testMSE = this.test.reduce((s, p) => s + (pred(p.x) - p.y) ** 2, 0) / this.test.length;
+      for (let i = 0; i < 96; i++) this.targetY[i] = clamp(pred(-1.04 + (i / 95) * 2.08), -2.1, 2.1);
+    },
+    setDeg(d, l2 = this.useL2) { this.degree = d; this.useL2 = l2; this.solve(); },
+    step(dt) { this.t += dt; for (let i = 0; i < 96; i++) this.curY[i] = lerp(this.curY[i], this.targetY[i], clamp(dt * 5, 0, 1)); },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const sc = Math.min(rw, rh) * 0.165, yaw = Math.sin(this.t * 0.22) * 0.16, pitch = 0.22;
+      const pr = (x, y, z) => proj3D(x * 2.6, y * 1.15, z, yaw, pitch, cx, cy + 10, sc, 10.2);
+      const rgb = this.testMSE > 0.35 ? P.cRose : (this.degree <= 1 ? P.cWarm : P.cMint);
+      spotlight(ctx, cx, cy, Math.min(rw, rh) * 0.5, rgb, 0.15, 0.08);
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = P.muted; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) { const x = -1.04 + (i / 80) * 2.08, p = pr(x, Math.sin(Math.PI * x), -0.3); if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); }
+      ctx.stroke(); ctx.restore();
+      for (let r = -6; r <= 6; r++) {
+        ctx.beginPath();
+        for (let i = 0; i < 96; i++) { const x = -1.04 + (i / 95) * 2.08, p = pr(x, this.curY[i] + Math.sin(x * 3 - this.t * 1.3 + r * 0.4) * 0.02 * Math.abs(r), r * 0.11); if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); }
+        ctx.strokeStyle = rgba(rgb, r === 0 ? 0.96 : 0.24 * (1 - Math.abs(r) / 7)); ctx.lineWidth = r === 0 ? 2.6 : 0.9; ctx.stroke();
+      }
+      for (const p of this.test) {
+        const idx = clamp(Math.round(((p.x + 1.04) / 2.08) * 95), 0, 95), a = pr(p.x, p.y, 0.08), b = pr(p.x, this.curY[idx], 0.08);
+        ctx.strokeStyle = rgba(Math.abs(p.y - this.curY[idx]) > 0.4 ? P.cRose : P.cWarm, 0.75); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      for (const p of this.train) { const q = pr(p.x, p.y, 0); glowDot(ctx, q.sx, q.sy, 4.2, P.cPrimary); }
+      for (const p of this.test) { const q = pr(p.x, p.y, 0.08); ctx.fillStyle = P.warm; ctx.beginPath(); ctx.moveTo(q.sx, q.sy - 6); ctx.lineTo(q.sx + 6, q.sy); ctx.lineTo(q.sx, q.sy + 6); ctx.lineTo(q.sx - 6, q.sy); ctx.closePath(); ctx.fill(); }
+      const st = this.degree <= 1 ? '欠拟合' : (this.testMSE > 0.35 ? '严重过拟合！' : (this.useL2 ? 'L2 平滑拟合' : '泛化良好'));
+      ctx.textAlign = 'center'; ctx.font = '600 13px ui-monospace, Menlo, monospace'; ctx.fillStyle = rgba(rgb, 0.98);
+      ctx.fillText(`阶数 ${this.degree}${this.useL2 ? '+L2' : ''} · ${st}   ●练习 ${this.trainMSE.toFixed(3)}   ◆考试 ${this.testMSE.toFixed(3)}`, cx, rect.y0 + 20);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 15: Dropout & BatchNorm Stabilizers
+  // -------------------------------------------------------------------------
+  Scenes.stabilizers = {
+    dropRate: 0.4, bnOn: false, t: 0, maskTimer: 0, mask: [], pts: [],
+    init() {
+      const rng = mulberry32(99);
+      this.mask = [1,1,1,1,1,1];
+      this.pts = Array.from({ length: 34 }, () => ({ x: 1.6 + (rng() - 0.5) * 2.2, y: 1.2 + (rng() - 0.5) * 1.8 }));
+    },
+    step(dt) {
+      this.t += dt; this.maskTimer += dt;
+      if (this.maskTimer > 0.95) {
+        this.maskTimer = 0;
+        this.mask = this.mask.map(() => (Math.random() < this.dropRate ? 0 : 1));
+        if (!this.mask.some(Boolean)) this.mask[0] = 1;
+      }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh, wide } = rect;
+      const gap = 22, cw = wide ? (rw - gap - 20) * 0.5 : rw - 16, ch = wide ? Math.min(rh * 0.72, 340) : Math.min((rh - gap) * 0.48, 200);
+      const lx = wide ? cx - cw - gap * 0.5 : cx - cw * 0.5, rx = wide ? cx + gap * 0.5 : lx;
+      const ly = wide ? cy - ch * 0.5 : rect.y0 + 8, ry = wide ? ly : ly + ch + gap;
+
+      // Left: Dropout network
+      ctx.save(); ctx.beginPath(); ctx.roundRect(lx, ly, cw, ch, 18); ctx.fillStyle = P.cardBg; ctx.fill(); ctx.strokeStyle = P.gridStrong; ctx.stroke();
+      ctx.fillStyle = P.ink; ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`Dropout 随机熄灭（p = ${Math.round(this.dropRate * 100)}%）`, lx + cw * 0.5, ly + 26);
+      const cols = [lx + cw * 0.22, lx + cw * 0.5, lx + cw * 0.78];
+      const hidYs = Array.from({ length: 6 }, (_, i) => ly + 60 + (i / 5) * (ch - 96));
+      const inYs = [ly + ch * 0.34, ly + ch * 0.66];
+      inYs.forEach(iy => hidYs.forEach((hy, hi) => {
+        ctx.strokeStyle = this.mask[hi] ? rgba(P.cPrimary, 0.35) : P.grid;
+        ctx.lineWidth = this.mask[hi] ? 1.5 : 0.8; ctx.beginPath(); ctx.moveTo(cols[0], iy); ctx.lineTo(cols[1], hy); ctx.stroke();
+      }));
+      hidYs.forEach((hy, hi) => {
+        ctx.strokeStyle = this.mask[hi] ? rgba(P.cMint, 0.45) : P.grid;
+        ctx.lineWidth = this.mask[hi] ? 1.5 : 0.8; ctx.beginPath(); ctx.moveTo(cols[1], hy); ctx.lineTo(cols[2], ly + ch * 0.5); ctx.stroke();
+      });
+      inYs.forEach(iy => glowDot(ctx, cols[0], iy, 6, P.cPrimary));
+      hidYs.forEach((hy, hi) => {
+        if (this.mask[hi]) glowDot(ctx, cols[1], hy, 6.5, P.cMint);
+        else { ctx.strokeStyle = P.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cols[1], hy, 6.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cols[1]-4, hy-4); ctx.lineTo(cols[1]+4, hy+4); ctx.stroke(); }
+      });
+      glowDot(ctx, cols[2], ly + ch * 0.5, 7, P.cWarm);
+      ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('不靠单个「学霸」神经元，迫使团队集体学会', lx + cw * 0.5, ly + ch - 14);
+      ctx.restore();
+
+      // Right: BatchNorm distribution normalization
+      ctx.save(); ctx.beginPath(); ctx.roundRect(rx, ry, cw, ch, 18); ctx.fillStyle = P.cardBg; ctx.fill(); ctx.strokeStyle = P.gridStrong; ctx.stroke();
+      ctx.fillStyle = P.ink; ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(this.bnOn ? 'BatchNorm 已开启（标准尺子 μ=0, σ=1）' : 'BatchNorm 关闭（数值漂移偏斜）', rx + cw * 0.5, ry + 26);
+      const bx = rx + cw * 0.5, by = ry + ch * 0.52, sc = Math.min(cw, ch) * 0.14;
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx + 20, by); ctx.lineTo(rx + cw - 20, by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, ry + 44); ctx.lineTo(bx, ry + ch - 30); ctx.stroke();
+      if (this.bnOn) { ctx.strokeStyle = rgba(P.cMint, 0.45); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(bx, by, sc * 1.1, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+      const mx = this.pts.reduce((s, p) => s + p.x, 0) / this.pts.length, my = this.pts.reduce((s, p) => s + p.y, 0) / this.pts.length;
+      const sx = Math.sqrt(this.pts.reduce((s, p) => s + (p.x - mx) ** 2, 0) / this.pts.length) || 1;
+      const sy = Math.sqrt(this.pts.reduce((s, p) => s + (p.y - my) ** 2, 0) / this.pts.length) || 1;
+      this.pts.forEach(p => {
+        const px = this.bnOn ? (p.x - mx) / sx : p.x;
+        const py = this.bnOn ? (p.y - my) / sy : p.y;
+        glowDot(ctx, bx + px * sc, by - py * sc, 3.8, this.bnOn ? P.cMint : P.cWarm);
+      });
+      ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('每层把分数拉回统一尺子，训练稳得多', rx + cw * 0.5, ry + ch - 14);
+      ctx.restore();
+    }
+  };
+})();
+
+</script>
+  <script>
+/* Chapters 6–7 (Pages 16–22): Computer Vision & Large Language Models */
+(() => {
+  'use strict';
+  const { clamp, lerp, rgba, Palette, proj3D, glowDot, spotlight, AudioEngine, Scenes } = window.Atlas;
+
+  const KERNELS = {
+    sobelX:  { name: '竖边缘 Sobel X', k: [[-1,0,1],[-2,0,2],[-1,0,1]], desc: '左右像素差点亮竖线条' },
+    sobelY:  { name: '横边缘 Sobel Y', k: [[-1,-2,-1],[0,0,0],[1,2,1]], desc: '上下像素差点亮横线条' },
+    laplace: { name: '轮廓 Laplacian', k: [[0,-1,0],[-1,4,-1],[0,-1,0]], desc: '提取完整外轮廓' },
+    sharpen: { name: '锐化 Sharpen',   k: [[0,-1,0],[-1,5,-1],[0,-1,0]], desc: '放大细节对比度' },
+    blur:    { name: '柔化 Blur',      k: [[1,1,1],[1,1,1],[1,1,1]].map(r => r.map(v => +(v/9).toFixed(2))), desc: '九宫格均值平滑' },
+  };
+  function makeCat(S = 18) {
+    const g = Array.from({ length: S }, () => new Array(S).fill(18));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (Math.hypot(x - 14.3, y - 3.2) < 2.1) g[y][x] = 248;
+      if (y >= 15) g[y][x] = 88;
+      const head = Math.hypot((x - 7.5) / 3.9, (y - 8.3) / 3.4) < 1;
+      const body = Math.hypot((x - 7.5) / 4.4, (y - 13.4) / 3.2) < 1;
+      const eL = (y >= 3 && y <= 6 && x >= 4 && x <= 6 && (y - 3) >= Math.abs(x - 4.8) * 1.1);
+      const eR = (y >= 3 && y <= 6 && x >= 9 && x <= 11 && (y - 3) >= Math.abs(x - 10.2) * 1.1);
+      if (head || body || eL || eR) g[y][x] = 216;
+    }
+    g[7][6] = 24; g[7][9] = 24; g[8][6] = 24; g[8][9] = 24; g[9][7] = 56; g[9][8] = 56;
+    return g;
+  }
+
+  // -------------------------------------------------------------------------
+  // Page 16: Drawable Pixel Matrix (12×12) -> Live 0–255 Numbers!
+  // -------------------------------------------------------------------------
+  const PRESETS = {
+    smile: [
+      '000000000000','000111111000','001000000100','010010010010',
+      '010010010010','010000000010','010100001010','010011110010',
+      '001000000100','000111111000','000000000000','000000000000'
+    ],
+    seven: [
+      '000000000000','001111111100','001111111100','000000011000',
+      '000000110000','000001100000','000011000000','000110000000',
+      '000110000000','000110000000','000110000000','000000000000'
+    ],
+    cat: [
+      '001000000100','011100001110','011111111110','010111111010',
+      '011111111110','011110011110','001111111100','000111111000',
+      '001111111100','001111111100','001111111100','000000000000'
+    ],
+  };
+  Scenes.pixelCanvas = {
+    S: 12, grid: [], drawing: false, lastRect: null,
+    init() { this.loadPreset('cat'); },
+    loadPreset(name) {
+      const p = PRESETS[name] || PRESETS.cat;
+      this.grid = p.map(row => row.split('').map(c => (c === '1' ? 240 : 12)));
+    },
+    clear() { this.grid = Array.from({ length: 12 }, () => new Array(12).fill(12)); },
+    paintAt(mx, my) {
+      if (!this.lastRect) return;
+      const { x0, y0, cell } = this.lastRect;
+      const cx = Math.floor((mx - x0) / cell), cy = Math.floor((my - y0) / cell);
+      if (cx >= 0 && cx < 12 && cy >= 0 && cy < 12) this.grid[cy][cx] = 248;
+    },
+    step() {},
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh, wide } = rect;
+      const side = wide ? Math.min((rw - 56) * 0.46, rh - 64, 300) : Math.min(rw - 30, (rh - 54) * 0.48, 220);
+      const cell = side / 12;
+      const lx = wide ? cx - side - 16 : cx - side * 0.5;
+      const ly = wide ? cy - side * 0.5 : rect.y0 + 26;
+      const rx = wide ? cx + 16 : lx;
+      const ry = wide ? ly : ly + side + 28;
+      this.lastRect = { x0: lx, y0: ly, cell };
+
+      spotlight(ctx, cx, cy, Math.min(rw, rh) * 0.5, P.cPrimary, 0.12, 0.06);
+
+      // Left: Drawable image grid
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+        const v = this.grid[y][x];
+        ctx.fillStyle = Palette.isLight ? `rgb(${245 - v * 0.85},${240 - v * 0.82},${226 - v * 0.78})` : `rgb(${Math.round(v * 0.65)},${Math.round(v * 0.90)},${v})`;
+        ctx.fillRect(lx + x * cell, ly + y * cell, cell - 1, cell - 1);
+      }
+      ctx.strokeStyle = rgba(P.cPrimary, 0.55); ctx.lineWidth = 1.5; ctx.strokeRect(lx, ly, side, side);
+
+      // Right: Live 0-255 Number Matrix!
+      ctx.fillStyle = P.cardBg; ctx.fillRect(rx, ry, side, side);
+      ctx.font = `${Math.max(8, Math.floor(cell * 0.34))}px ui-monospace, Menlo, monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+        const v = this.grid[y][x];
+        ctx.fillStyle = v > 120 ? P.warm : P.muted;
+        ctx.fillText(String(v), rx + (x + 0.5) * cell, ry + (y + 0.5) * cell);
+      }
+      ctx.textBaseline = 'alphabetic';
+      ctx.strokeStyle = rgba(P.cWarm, 0.45); ctx.lineWidth = 1.2; ctx.strokeRect(rx, ry, side, side);
+
+      ctx.fillStyle = P.ink; ctx.font = '600 12.5px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('人眼看到的画面（可直接拖鼠标涂鸦！）', lx + side * 0.5, ly - 10);
+      ctx.fillText('电脑看到的数字矩阵 (0=暗, 248=亮)', rx + side * 0.5, ry - 10);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 17: 3D Laser Convolution Hologram + 2×2 Max Pooling Toggle
+  // -------------------------------------------------------------------------
+  Scenes.convPool = {
+    sub: 'conv', S: 18, img: makeCat(18), out: [], kernelId: 'sobelX', scanPos: 0, scanAccum: 0, t: 0,
+    init() { this.setKernel('sobelX'); },
+    setKernel(id) {
+      this.kernelId = id; const k = KERNELS[id].k, S = this.S;
+      this.out = Array.from({ length: S }, () => new Array(S).fill(0));
+      for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+        let sum = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) sum += this.img[y + dy][x + dx] * k[dy + 1][dx + 1];
+        this.out[y][x] = (id === 'sobelX' || id === 'sobelY' || id === 'laplace') ? clamp(Math.abs(sum) * 0.68, 0, 255) : clamp(sum, 0, 255);
+      }
+      this.scanPos = 0;
+    },
+    step(dt) {
+      this.t += dt;
+      this.scanAccum += dt * 40;
+      const maxP = this.sub === 'conv' ? (this.S - 2) * (this.S - 2) : 36;
+      while (this.scanAccum >= 1) { this.scanAccum -= 1; this.scanPos = (this.scanPos + 1) % maxP; }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      if (this.sub === 'conv') {
+        const S = this.S, inner = S - 2, kx = 1 + (this.scanPos % inner), ky = 1 + Math.floor(this.scanPos / inner);
+        const sc = Math.min(rw, rh) * 0.16, yaw = -0.78 + Math.sin(this.t * 0.22) * 0.08, pitch = 0.22;
+        const pr = (u, v, z) => proj3D(z, (v - 0.5) * 2.1 * -1, (u - 0.5) * 2.1, yaw, pitch, cx, cy + 6, sc, 10.5);
+        const zIn = -2.2, zOut = 2.2;
+        spotlight(ctx, cx, cy, Math.min(rw, rh) * 0.48, P.cPrimary, 0.15, 0.07);
+        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+          const v = this.img[y][x], p0 = pr(x/S, y/S, zIn), p1 = pr((x+0.92)/S, y/S, zIn), p2 = pr((x+0.92)/S, (y+0.92)/S, zIn), p3 = pr(x/S, (y+0.92)/S, zIn);
+          ctx.fillStyle = Palette.isLight ? `rgb(${Math.round(240-v*0.8)},${Math.round(234-v*0.78)},${Math.round(220-v*0.74)})` : `rgba(${Math.round(v*0.86)},${Math.round(v*0.92)},${v},0.92)`;
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+        }
+        const iw = [[kx-1,ky-1],[kx+2,ky-1],[kx+2,ky+2],[kx-1,ky+2]].map(([u,v]) => pr(u/S, v/S, zIn));
+        ctx.strokeStyle = P.warm; ctx.lineWidth = 2.2; ctx.beginPath(); iw.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.stroke();
+        const of = [[0,0],[1,0],[1,1],[0,1]].map(([u,v]) => pr(u, v, zOut));
+        ctx.fillStyle = Palette.isLight ? 'rgba(252,250,244,0.62)' : 'rgba(12,20,38,0.52)';
+        ctx.beginPath(); of.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = rgba(P.cPrimary, 0.5); ctx.stroke();
+        for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+          if ((y-1)*inner + (x-1) > this.scanPos) continue; const v = this.out[y][x]; if (v < 8 && !Palette.isLight) continue;
+          const p0 = pr(x/S, y/S, zOut), p1 = pr((x+0.92)/S, y/S, zOut), p2 = pr((x+0.92)/S, (y+0.92)/S, zOut), p3 = pr(x/S, (y+0.92)/S, zOut);
+          ctx.fillStyle = Palette.isLight ? `rgba(20,108,148,${0.06+(v/255)*0.92})` : `rgba(${Math.round(v*0.35)},${Math.round(v*0.88)},${v},0.94)`;
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.closePath(); ctx.fill();
+        }
+        const outP = pr((kx+0.5)/S, (ky+0.5)/S, zOut), kMid = pr(kx/S, ky/S, 0);
+        ctx.strokeStyle = rgba(P.cWarm, 0.38); ctx.lineWidth = 1.2; iw.forEach(c => { ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(outP.sx, outP.sy); ctx.stroke(); });
+        glowDot(ctx, outP.sx, outP.sy, 4.2, P.cPrimary);
+        const kern = KERNELS[this.kernelId];
+        ctx.fillStyle = P.cardBg; ctx.beginPath(); ctx.roundRect(kMid.sx - 40, kMid.sy - 40, 80, 80, 12); ctx.fill(); ctx.strokeStyle = P.warm; ctx.lineWidth = 1.5; ctx.stroke();
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const wv = kern.k[r][c]; ctx.fillStyle = wv > 0 ? P.primary : (wv < 0 ? P.rose : P.muted); ctx.font = '600 11.5px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.fillText(String(wv), kMid.sx - 22 + c * 22, kMid.sy - 16 + r * 22); }
+        ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`3×3 卷积核：${kern.name}（${kern.desc}）`, cx, rect.y0 + 20);
+      } else {
+        // 2x2 Max Pooling visual (12x12 -> 6x6!)
+        const srcS = 12, dstS = 6, boxA = Math.min(rw * 0.40, rh * 0.56, 260), boxB = boxA * 0.62;
+        const cA = boxA / srcS, cB = boxB / dstS;
+        const xA = cx - boxA - 28, yA = cy - boxA * 0.5, xB = cx + 38, yB = cy - boxB * 0.5;
+        const px = this.scanPos % 6, py = Math.floor(this.scanPos / 6);
+        const sample = (x, y) => this.img[Math.min(17, Math.floor(y * 1.5))][Math.min(17, Math.floor(x * 1.5))];
+        for (let y = 0; y < srcS; y++) for (let x = 0; x < srcS; x++) {
+          const v = sample(x, y); ctx.fillStyle = Palette.isLight ? `rgb(${Math.round(240-v*0.8)},${Math.round(234-v*0.78)},${Math.round(220-v*0.74)})` : `rgba(${Math.round(v*0.7)},${Math.round(v*0.9)},${v},0.9)`;
+          ctx.fillRect(xA + x * cA, yA + y * cA, cA - 1, cA - 1);
+        }
+        ctx.strokeStyle = P.warm; ctx.lineWidth = 2.4; ctx.strokeRect(xA + px * 2 * cA, yA + py * 2 * cA, cA * 2, cA * 2);
+        for (let y = 0; y < dstS; y++) for (let x = 0; x < dstS; x++) {
+          const mx = Math.max(sample(x*2, y*2), sample(x*2+1, y*2), sample(x*2, y*2+1), sample(x*2+1, y*2+1));
+          ctx.fillStyle = Palette.isLight ? `rgba(14,130,92,${0.12 + mx/280})` : `rgba(${Math.round(mx*0.28)},${Math.round(mx*0.95)},${Math.round(mx*0.72)},0.95)`;
+          ctx.fillRect(xB + x * cB, yB + y * cB, cB - 1.5, cB - 1.5);
+        }
+        ctx.strokeStyle = P.mint; ctx.lineWidth = 2.4; ctx.strokeRect(xB + px * cB, yB + py * cB, cB, cB);
+        ctx.strokeStyle = rgba(P.cWarm, 0.55); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(xA + (px*2+2)*cA, yA + (py*2+1)*cA); ctx.lineTo(xB + px*cB, yB + (py+0.5)*cB); ctx.stroke();
+        ctx.fillStyle = P.ink; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('原特征 (12×12)', xA + boxA * 0.5, yA - 12);
+        ctx.fillText('最大池化后 (6×6)', xB + boxB * 0.5, yB - 12);
+        ctx.fillStyle = P.muted; ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('每 2×2 四格只留最大值：保留最显眼特征，计算量瞬间减到 1/4！', cx, rect.y0 + 22);
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 18: 3D Suspended Glass Pyramid (CNN vs ViT Toggle)
+  // -------------------------------------------------------------------------
+  Scenes.visionPyramid = {
+    mode: 'cnn', img: makeCat(18), t: 0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      if (this.mode === 'cnn') {
+        const yaw = -0.46 + Math.sin(this.t * 0.25) * 0.12, pitch = 0.20, sc = Math.min(rw, rh) * 0.185;
+        const pr = (u, v, z) => proj3D(z, (v - 0.5) * 1.7 * -1, (u - 0.5) * 1.7, yaw, pitch, cx, cy, sc, 10.5);
+        const zs = [-2.2, -0.73, 0.73, 2.2];
+        const meta = [{ t: '1. 像素点', col: P.cPrimary }, { t: '2. 边缘线', col: P.cWarm }, { t: '3. 五官轮廓', col: P.cViolet }, { t: '4. 小猫 96%', col: P.cMint }];
+        spotlight(ctx, cx, cy, Math.min(rw, rh) * 0.5, P.cMint, 0.12, 0.06);
+        for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) {
+          const u = 0.22 + (k / 3) * 0.56, v = 0.28 + ((k * 7) % 5) * 0.1;
+          const a = pr(u, v, zs[i]), b = pr(0.5 + (u - 0.5) * 0.65, 0.5 + (v - 0.5) * 0.65, zs[i + 1]);
+          ctx.strokeStyle = rgba(meta[i + 1].col, 0.28); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+          const ptT = (this.t * 0.6 + k * 0.22 + i * 0.3) % 1;
+          glowDot(ctx, lerp(a.sx, b.sx, ptT), lerp(a.sy, b.sy, ptT), 2.4, meta[i + 1].col);
+        }
+        zs.forEach((z, i) => {
+          const bob = Math.sin(this.t * 1.4 + i * 0.9) * 0.04;
+          const p = [[0,bob],[1,bob],[1,1+bob],[0,1+bob]].map(([u,v]) => pr(u, v, z));
+          ctx.fillStyle = Palette.isLight ? 'rgba(252,250,244,0.68)' : rgba(meta[i].col, 0.09);
+          ctx.beginPath(); p.forEach((q, k) => k ? ctx.lineTo(q.sx, q.sy) : ctx.moveTo(q.sx, q.sy)); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = rgba(meta[i].col, 0.8); ctx.lineWidth = 1.6; ctx.stroke();
+          if (i === 3) { const c = pr(0.5, 0.5 + bob, z); ctx.fillStyle = P.mint; ctx.font = '700 16px "Georgia", "Songti SC", serif'; ctx.textAlign = 'center'; ctx.fillText('小猫 96%', c.sx, c.sy); }
+          const lb = pr(0.5, 1.15 + bob, z); ctx.fillStyle = P.ink; ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(meta[i].t, lb.sx, lb.sy);
+        });
+      } else {
+        // ViT: Patch Splitting + Global Self-Attention arcs across patches!
+        const S = 18, side = Math.min(rw * 0.52, rh * 0.62, 290), x0 = cx - side * 0.5, y0 = cy - side * 0.5, cell = side / S;
+        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+          const v = this.img[y][x];
+          ctx.fillStyle = Palette.isLight ? `rgb(${Math.round(240-v*0.78)},${Math.round(234-v*0.76)},${Math.round(220-v*0.72)})` : `rgba(${Math.round(v*0.75)},${Math.round(v*0.88)},${v},0.82)`;
+          ctx.fillRect(x0 + x * cell, y0 + y * cell, cell, cell);
+        }
+        // 3x3 Patch grid + glowing attention links from center patch (ear/eye)
+        const ps = side / 3;
+        ctx.strokeStyle = rgba(P.cWarm, 0.72); ctx.lineWidth = 2;
+        for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * ps, y0); ctx.lineTo(x0 + i * ps, y0 + side); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x0, y0 + i * ps); ctx.lineTo(x0 + side, y0 + i * ps); ctx.stroke(); }
+        const fpx = x0 + 1.5 * ps, fpy = y0 + 1.5 * ps;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          if (r === 1 && c === 1) continue;
+          const tx = x0 + (c + 0.5) * ps, ty = y0 + (r + 0.5) * ps;
+          const wv = (r === 0 && c === 2) ? 0.35 : (r === 2 && c === 1) ? 0.85 : 0.48;
+          ctx.strokeStyle = rgba(P.cPrimary, wv * 0.85); ctx.lineWidth = 1.2 + wv * 3.5;
+          ctx.beginPath(); ctx.moveTo(fpx, fpy); ctx.lineTo(tx, ty); ctx.stroke();
+        }
+        glowDot(ctx, fpx, fpy, 6, P.cWarm);
+        ctx.fillStyle = P.ink; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('ViT（视觉 Transformer）：把照片切成 9 块 Patch，直接两两互相「看一眼」', cx, y0 - 16);
+      }
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 19: Live Tokenizer + 3D Rotating Semantic Galaxy
+  // -------------------------------------------------------------------------
+  Scenes.tokenGalaxy = {
+    text: '人工智能正在学会理解这个世界',
+    tokens: ['人工', '智能', '正在', '学会', '理解', '这个', '世界'],
+    t: 0,
+    embedPts: [
+      { w: '小猫', x: -1.65, y: -0.65, z: -0.5, g: 'cMint' }, { w: '小狗', x: -1.25, y: -0.95, z: -0.1, g: 'cMint' }, { w: '狐狸', x: -1.85, y: -0.25, z: 0.3, g: 'cMint' },
+      { w: '垫子', x: 1.45,  y: -0.75, z: -0.4, g: 'cWarm' }, { w: '沙发', x: 1.85,  y: -0.42, z: 0.25, g: 'cWarm' }, { w: '枕头', x: 1.15,  y: -1.08, z: 0.2, g: 'cWarm' },
+      { w: '国王', x: -0.75, y: 0.95,  z: 0.25, g: 'cViolet' }, { w: '王后', x: 0.55, y: 1.00, z: -0.15, g: 'cViolet' },
+      { w: '男人', x: -0.78, y: 0.22,  z: 0.35, g: 'cViolet' }, { w: '女人', x: 0.52, y: 0.27, z: -0.05, g: 'cViolet' },
+    ],
+    setText(str) {
+      this.text = str || '人工智能';
+      // Simple pedagogic chunker splitting into 1-2 char Chinese tokens or word tokens
+      const out = []; const parts = this.text.trim().split(/(\s+|[，。！？,.!?])/).filter(Boolean);
+      parts.forEach(p => {
+        if (/^[a-zA-Z0-9]+$/.test(p) || p.length <= 2) out.push(p);
+        else for (let i = 0; i < p.length; i += 2) out.push(p.slice(i, i + 2));
+      });
+      this.tokens = out.slice(0, 12);
+    },
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      // Top strip: Tokenized colorful blocks!
+      const stripY = rect.y0 + 34, cols = [P.cPrimary, P.cWarm, P.cMint, P.cViolet, P.cRose];
+      ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+      const widths = this.tokens.map(tk => Math.max(46, ctx.measureText(tk).width + 20));
+      const totalW = widths.reduce((a, b) => a + b, 0) + (widths.length - 1) * 7;
+      let tx = cx - totalW * 0.5;
+      this.tokens.forEach((tk, i) => {
+        const bw = widths[i], rgb = cols[i % cols.length];
+        ctx.fillStyle = rgba(rgb, 0.16); ctx.strokeStyle = rgba(rgb, 0.78); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(tx, stripY, bw, 32, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.fillText(tk, tx + bw * 0.5, stripY + 20);
+        tx += bw + 7;
+      });
+
+      // Below: 3D Rotating Semantic Galaxy!
+      const yaw = this.t * 0.22, pitch = 0.16 + Math.sin(this.t * 0.2) * 0.06, sc = Math.min(rw, rh) * 0.165;
+      const gcy = cy + 36;
+      const pr = pt => proj3D(pt.x, pt.y + Math.sin(this.t * 0.9 + pt.x) * 0.05, pt.z, yaw, pitch, cx, gcy, sc, 9.2);
+      spotlight(ctx, cx, gcy, Math.min(rw, rh) * 0.44, P.cViolet, 0.14, 0.06);
+      const drawVec = (a, b) => {
+        const p1 = pr(this.embedPts.find(q => q.w === a)), p2 = pr(this.embedPts.find(q => q.w === b));
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = rgba(P.cViolet, 0.72); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke(); ctx.setLineDash([]);
+        glowDot(ctx, lerp(p1.sx, p2.sx, (this.t * 0.6) % 1), lerp(p1.sy, p2.sy, (this.t * 0.6) % 1), 2.8, P.cViolet);
+      };
+      drawVec('男人', '女人'); drawVec('国王', '王后');
+      this.embedPts.map(pt => ({ pt, q: pr(pt) })).sort((a, b) => b.q.z - a.q.z).forEach(({ pt, q }) => {
+        glowDot(ctx, q.sx, q.sy, 4.8 * q.p, P[pt.g]);
+        ctx.fillStyle = P.ink; ctx.font = `600 ${Math.max(12, Math.round(13 * q.p))}px -apple-system, "PingFang SC", sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(pt.w, q.sx, q.sy - 12 * q.p);
+      });
+      ctx.fillStyle = P.violet; ctx.font = '12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('平行关系：国王 − 男人 + 女人 ≈ 王后', cx, rect.y0 + rh - 10);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 20: Positional Encoding Sinusoidal Waves
+  // -------------------------------------------------------------------------
+  Scenes.posEncoding = {
+    swapped: false, t: 0,
+    step(dt) { this.t += dt; },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const words = this.swapped ? ['小猫', '追', '小狗'] : ['小狗', '追', '小猫'];
+      const pw = Math.min(rw - 40, 620), x0 = cx - pw * 0.5, topY = cy - Math.min(rh * 0.30, 120);
+      const colW = pw / 3;
+      const freqs = [0.7, 1.35, 2.3, 3.6];
+      const colors = [P.cPrimary, P.cWarm, P.cMint, P.cViolet];
+
+      words.forEach((wd, pos) => {
+        const bx = x0 + pos * colW + colW * 0.5;
+        ctx.fillStyle = P.ink; ctx.font = '700 22px "Georgia", "Songti SC", serif'; ctx.textAlign = 'center';
+        ctx.fillText(wd, bx, topY);
+        ctx.fillStyle = P.muted; ctx.font = '12px ui-monospace, Menlo, monospace';
+        ctx.fillText(`位置 pos = ${pos}`, bx, topY + 22);
+        // 4-band sinusoidal barcode fingerprint!
+        freqs.forEach((fr, d) => {
+          const val = d % 2 === 0 ? Math.sin(pos * fr + 0.4) : Math.cos(pos * fr + 0.4);
+          const wy = topY + 52 + d * 42;
+          ctx.strokeStyle = rgba(colors[d], 0.25); ctx.lineWidth = 1.2; ctx.beginPath();
+          for (let i = 0; i <= 40; i++) { const u = i / 40, y = wy + Math.sin(u * Math.PI * 2 * (d + 1) * 0.5 + this.t * 0.8) * 10; if (i === 0) ctx.moveTo(bx - colW * 0.38 + u * colW * 0.76, y); else ctx.lineTo(bx - colW * 0.38 + u * colW * 0.76, y); }
+          ctx.stroke();
+          // Value marker dot
+          const mx = bx + val * colW * 0.30;
+          glowDot(ctx, mx, wy, 4.2, colors[d]);
+          ctx.fillStyle = rgba(colors[d], 0.92); ctx.font = '11px ui-monospace, Menlo, monospace';
+          ctx.fillText(`${val >= 0 ? '+' : ''}${val.toFixed(2)}`, bx, wy + 22);
+        });
+      });
+      ctx.fillStyle = P.warm; ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`哪怕词完全相同，「${words.join('')}」因为位置波形不同，含义彻底不同！`, cx, topY + 232);
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 21: Self-Attention Glowing Arcs + Q/K/V Library Metaphor
+  // -------------------------------------------------------------------------
+  Scenes.selfAttention = {
+    tokens: ['小猫', '坐', '在', '垫子', '上', '，', '因为', '它', '很', '软'],
+    attnMat: [
+      [0.42,0.16,0.04,0.12,0.04,0.02,0.04,0.10,0.03,0.03],[0.36,0.24,0.10,0.18,0.05,0.02,0.01,0.02,0.01,0.01],
+      [0.08,0.28,0.18,0.30,0.12,0.01,0.01,0.01,0.01,0.00],[0.14,0.14,0.12,0.32,0.08,0.02,0.02,0.06,0.02,0.08],
+      [0.08,0.16,0.16,0.42,0.12,0.02,0.01,0.01,0.01,0.01],[0.12,0.12,0.06,0.16,0.08,0.22,0.12,0.06,0.03,0.03],
+      [0.10,0.12,0.04,0.12,0.04,0.14,0.22,0.10,0.06,0.06],[0.18,0.04,0.02,0.56,0.03,0.02,0.05,0.04,0.02,0.04],
+      [0.06,0.02,0.01,0.22,0.02,0.02,0.04,0.18,0.19,0.24],[0.08,0.02,0.01,0.50,0.02,0.02,0.02,0.14,0.09,0.10],
+    ],
+    focusTok: 7, t: 0, lastRect: null,
+    step(dt) { this.t += dt; },
+    handleClick(mx, my) {
+      if (!this.lastRect) return;
+      const { span, cx, tokY } = this.lastRect, n = this.tokens.length;
+      const posX = i => cx - span * 0.5 + (i / (n - 1)) * span;
+      let best = -1, bd = 40; for (let i = 0; i < n; i++) { const d = Math.abs(mx - posX(i)); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0 && Math.abs(my - tokY) < 60) { this.focusTok = best; AudioEngine.chime(best, 0.06, 0.8); }
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw } = rect;
+      const span = Math.min(rw - 48, 760), n = this.tokens.length, tokY = cy + 68;
+      this.lastRect = { span, cx, tokY };
+      const posX = i => cx - span * 0.5 + (i / (n - 1)) * span;
+      const weights = this.attnMat[this.focusTok];
+
+      // Q/K/V Library Metaphor pills floating near top
+      const qy = rect.y0 + 26;
+      const pills = [['Q 查询', '我想找什么？', P.cPrimary], ['K 标签', '我是什么词？', P.cWarm], ['V 内容', '我携带的意思', P.cMint]];
+      pills.forEach(([t, s, rgb], i) => {
+        const px = cx + (i - 1) * Math.min(180, rw * 0.31);
+        ctx.fillStyle = rgba(rgb, 0.12); ctx.strokeStyle = rgba(rgb, 0.65); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(px - 68, qy, 136, 40, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rgba(rgb, 0.98); ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(t, px, qy + 17); ctx.fillStyle = P.muted; ctx.font = '11px -apple-system, "PingFang SC", sans-serif'; ctx.fillText(s, px, qy + 32);
+      });
+
+      spotlight(ctx, posX(this.focusTok), tokY - 65, 220, P.cWarm, 0.16, 0.07);
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(posX(0) - 20, tokY); ctx.lineTo(posX(n - 1) + 20, tokY); ctx.stroke();
+      ctx.save(); if (!Palette.isLight) ctx.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < n; j++) {
+        const wv = weights[j]; if (wv < 0.03 || j === this.focusTok) continue;
+        const ax = posX(this.focusTok), bx = posX(j), dist = Math.abs(ax - bx);
+        const rgb = ((this.focusTok === 7 || this.focusTok === 9) && j === 3) ? P.cWarm : P.cPrimary;
+        const peakY = tokY - Math.max(58, dist * 0.45 + wv * 95), qx = (ax + bx) * 0.5;
+        ctx.strokeStyle = rgba(rgb, clamp(wv * 1.4, 0.18, 0.95)); ctx.lineWidth = 1.2 + wv * 3.4;
+        ctx.beginPath(); ctx.moveTo(ax, tokY - 20); ctx.quadraticCurveTo(qx, peakY, bx, tokY - 20); ctx.stroke();
+        const cnt = Math.max(1, Math.round(wv * 5));
+        for (let k = 0; k < cnt; k++) {
+          const u = (this.t * 0.45 + k / cnt) % 1;
+          ctx.fillStyle = Palette.isLight ? rgba(rgb, 0.9) : '#fff8e8';
+          ctx.beginPath(); ctx.arc((1-u)*(1-u)*bx + 2*(1-u)*u*qx + u*u*ax, (1-u)*(1-u)*(tokY-20) + 2*(1-u)*u*peakY + u*u*(tokY-20), 2.2 + wv * 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (wv >= 0.16) { ctx.fillStyle = rgba(rgb, 0.98); ctx.font = '600 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(wv * 100)}%`, qx, (tokY - 20 + peakY) * 0.5 - 6); }
+      }
+      ctx.restore();
+      this.tokens.forEach((tk, i) => {
+        const px = posX(i), isF = i === this.focusTok, isHot = weights[i] > 0.35 && !isF;
+        glowDot(ctx, px, tokY, isF ? 6.2 : (isHot ? 5.2 : 3.2), isF ? P.cPrimary : (isHot ? P.cWarm : P.cPrimary));
+        ctx.fillStyle = isF ? P.primary : (isHot ? P.warm : P.ink); ctx.font = `${isF || isHot ? 700 : 500} 15.5px "Georgia", "Songti SC", sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(tk, px, tokY + 30);
+        ctx.fillStyle = rgba(isHot ? P.cWarm : P.cPrimary, 0.65); ctx.fillRect(px - 2, tokY + 40, 4, weights[i] * 40);
+      });
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // Page 22: Next-Token Blades + Temperature + 3-Stage LLM Training Pipeline
+  // -------------------------------------------------------------------------
+  Scenes.llmSampler = {
+    temp: 0.8, pickedIdx: 0, sentence: '今天天气真', t: 0, barVis: new Float32Array(8),
+    logits: [{w:'好',z:3.9},{w:'不错',z:3.3},{w:'晴朗',z:2.8},{w:'舒服',z:2.2},{w:'凉快',z:1.5},{w:'热',z:0.8},{w:'奇妙',z:0.2},{w:'离谱',z:-0.4}],
+    getProbs() {
+      const mx = Math.max(...this.logits.map(x => x.z));
+      const ex = this.logits.map(x => Math.exp((x.z - mx) / Math.max(0.12, this.temp)));
+      const s = ex.reduce((a, b) => a + b, 0); return ex.map(e => e / s);
+    },
+    sampleOnce() {
+      const p = this.getProbs(); let r = Math.random(), acc = 0;
+      for (let i = 0; i < p.length; i++) { acc += p[i]; if (r <= acc) { this.pickedIdx = i; break; } }
+      AudioEngine.chime(this.pickedIdx, 0.06, 0.9);
+    },
+    step(dt) {
+      this.t += dt; const p = this.getProbs();
+      for (let i = 0; i < 8; i++) this.barVis[i] = lerp(this.barVis[i], p[i], clamp(dt * 6, 0, 1));
+    },
+    render(ctx, w, h, rect) {
+      const P = Palette.P, { cx, cy, rw, rh } = rect;
+      const span = Math.min(rw - 56, 620), baseY = cy + 62, maxH = Math.min(rh * 0.36, 195);
+      const posX = i => cx - span * 0.5 + (i / 7) * span;
+      const picked = this.logits[this.pickedIdx].w;
+      const modeTxt = this.temp < 0.45 ? '保守严谨' : this.temp > 1.25 ? '天马行空' : '均衡自然';
+      spotlight(ctx, posX(this.pickedIdx), baseY - this.barVis[this.pickedIdx] * maxH * 0.5, 190, P.cWarm, 0.2, 0.09);
+
+      ctx.textAlign = 'center'; ctx.font = '400 24px "Georgia", "Songti SC", serif'; ctx.fillStyle = P.ink;
+      ctx.fillText(`今天天气真「 ${picked} 」`, cx, rect.y0 + 38);
+      ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.fillStyle = P.warm;
+      ctx.fillText(`Temperature T = ${this.temp.toFixed(2)}  ·  ${modeTxt}`, cx, rect.y0 + 60);
+
+      ctx.strokeStyle = P.gridStrong; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(posX(0) - 28, baseY); ctx.lineTo(posX(7) + 28, baseY); ctx.stroke();
+      this.logits.forEach((it, i) => {
+        const px = posX(i), pv = this.barVis[i], bh = Math.max(6, pv * maxH), isP = i === this.pickedIdx, rgb = isP ? P.cWarm : P.cPrimary;
+        const bw = Math.min(40, span / 8 - 10), grad = ctx.createLinearGradient(px, baseY - bh, px, baseY);
+        grad.addColorStop(0, rgba(rgb, isP ? 0.95 : 0.72)); grad.addColorStop(1, rgba(rgb, 0.08));
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(px - bw * 0.5, baseY - bh, bw, bh, [8,8,2,2]); ctx.fill();
+        glowDot(ctx, px, baseY - bh, isP ? 5 : 2.8, rgb);
+        ctx.fillStyle = isP ? P.warm : P.muted; ctx.font = '600 11.5px ui-monospace, Menlo, monospace'; ctx.fillText(`${(pv * 100).toFixed(0)}%`, px, baseY - bh - 10);
+        ctx.fillStyle = isP ? P.warm : P.ink; ctx.font = `${isP ? 700 : 500} 14px -apple-system, "PingFang SC", sans-serif`; ctx.fillText(it.w, px, baseY + 24);
+      });
+
+      // Bottom 3-Stage LLM Training Pipeline
+      const py = baseY + 62;
+      const stages = [['① 预训练 Pretrain', '海量文本接龙', P.cPrimary], ['② 指令微调 SFT', '学会听懂提问', P.cWarm], ['③ 人类对齐 RLHF', '学会礼貌可靠', P.cMint]];
+      stages.forEach(([t, s, rgb], i) => {
+        const sx = cx + (i - 1) * Math.min(185, rw * 0.31);
+        ctx.fillStyle = rgba(rgb, 0.12); ctx.strokeStyle = rgba(rgb, 0.65); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(sx - 76, py, 152, 42, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rgba(rgb, 0.98); ctx.font = '600 12px -apple-system, "PingFang SC", sans-serif'; ctx.fillText(t, sx, py + 18);
+        ctx.fillStyle = P.muted; ctx.font = '11px -apple-system, "PingFang SC", sans-serif'; ctx.fillText(s, sx, py + 34);
+      });
+    }
+  };
+})();
+
+</script>
+  <script>
+/* 22-Page Curriculum Data: Plain-language definitions, 3-Layer Formula Chips, Bilingual Narration, Interactive Controls & Quizzes */
+(() => {
+  'use strict';
+  const { Scenes, Palette, ACTIVATIONS, OPTIMIZERS, LANDSCAPES } = window.Atlas;
+
+  const CHAPTERS = [
+    { id: 0, title: '第0章 · 破冰认识 AI' },
+    { id: 1, title: '第1章 · 最简数学积木' },
+    { id: 2, title: '第2章 · 它怎么自己学习' },
+    { id: 3, title: '第3章 · 激活函数' },
+    { id: 4, title: '第4章 · 优化器家族' },
+    { id: 5, title: '第5章 · 深度网络与泛化' },
+    { id: 6, title: '第6章 · 机器视觉' },
+    { id: 7, title: '第7章 · 大语言模型' },
+  ];
+
+  // Symbol token colors (use CSS vars so both dark & light themes shine!)
+  const C = { p: 'var(--primary)', w: 'var(--warm)', r: 'var(--rose)', m: 'var(--mint)', v: 'var(--violet)' };
+
+  const PAGES = [
+    {
+      ch: 0, short: '规则 vs 学习', title: '从「手写规则」到「看例子学习」', scene: 'rulesVsML', dur: 11,
+      summary: '传统程序靠人类把每条规则死板写好；机器学习则只给大量例子，让电脑自己摸索规律。',
+      analogy: '就像教孩子认猫：不用背诵「耳朵几厘米、胡须几根」，多看几百张照片他自然就会认了。',
+      subZh: '欢迎来到《AI 原理图谱》。不需要高深数学，我们从零开始，一页一页亲手看懂 AI 底层逻辑。',
+      subEn: 'Welcome to Atlas of Intelligence — learn how AI works step by step with intuition.',
+      challenge: '试着切换下面 3 个生活场景，对比手写规则为什么容易失效。',
+      controls: (box) => mkBtnGroup(box, [['digit','手写数字'],['cat','猫狗识别'],['house','房价估算']], () => Scenes.rulesVsML.scenario, v => { Scenes.rulesVsML.scenario = v; }),
+    },
+    {
+      ch: 1, short: 'y = wx + b', title: '一条直线就能做预测', scene: 'linearMSE', dur: 11,
+      enter: () => { Scenes.linearMSE.showSquares = false; Scenes.linearMSE.autoFit = false; },
+      summary: '预测房价、预测气温，最简单的模型其实就是初中一次函数：输入乘权重再加起步值。',
+      analogy: 'w 是「每多 100 平米涨多少钱」，b 是「哪怕 0 平米的基础起步价」。',
+      formula: {
+        plain: '预测结果 = 斜率 × 输入 + 起步价',
+        parts: [
+          { t: 'ŷ', c: C.m, d: 'ŷ（y-hat）：AI 猜出来的预测值（这里是预测房价）。' },
+          { t: '=', plain: true },
+          { t: 'w', c: C.p, d: 'w（权重 / 斜率）：输入每增加 1，结果跟着涨多少。' },
+          { t: '·' , plain: true },
+          { t: 'x', c: C.w, d: 'x（输入特征）：我们已知的信息（比如房屋面积）。' },
+          { t: '+', plain: true },
+          { t: 'b', c: C.v, d: 'b（偏置 / 截距）：把整条直线上下平移的起步数值。' },
+        ]
+      },
+      subZh: '拖一拖右边的 w 和 b，你会发现：所谓「模型」，最初不过是一条可以旋转和平移的直线。',
+      subEn: 'Every model begins humbly — just a line tilted by weight w and shifted by bias b.',
+      challenge: '亲手拖动 w 和 b 让 MSE 低于 0.15，再点「自动贴合」看机器怎么做。',
+      controls: (box) => {
+        mkSlider(box, 'lin-w', '斜率 w（每平米单价）', -0.2, 2.2, 0.02, Scenes.linearMSE.w, v => { Scenes.linearMSE.autoFit = false; Scenes.linearMSE.w = v; });
+        mkSlider(box, 'lin-b', '偏置 b（起步价）', -0.5, 3.5, 0.05, Scenes.linearMSE.b, v => { Scenes.linearMSE.autoFit = false; Scenes.linearMSE.b = v; });
+        mkActionBtn(box, '让 AI 自动贴合最优直线', () => { Scenes.linearMSE.setAutoFit(true); });
+      },
+    },
+    {
+      ch: 1, short: '误差 MSE', title: '怎么打分「猜得准不准」？', scene: 'linearMSE', dur: 11,
+      enter: () => { Scenes.linearMSE.showSquares = true; Scenes.linearMSE.autoFit = false; },
+      summary: '要把猜得有多偏算成一个数字。我们把每个点到直线的距离「平方」变成发光正方形，再求平均面积。',
+      analogy: '为什么要用正方形（平方）？一来防止正负抵消，二来大失误会受到加倍惩罚！',
+      formula: {
+        plain: '平均误差 = 所有「偏差正方形」面积的平均值',
+        parts: [
+          { t: 'MSE', c: C.r, d: '均方误差（Mean Squared Error）：越小说明直线越贴合。' },
+          { t: '=', plain: true },
+          { t: '1/n Σ', c: C.p, d: '把所有 n 个数据点的误差加起来再除以 n 求平均。' },
+          { t: '(', plain: true },
+          { t: 'ŷᵢ − yᵢ', c: C.w, d: '预测值减去真实答案，就是那条红色竖线的长度。' },
+          { t: ')²', c: C.r, d: '把竖线长度平方，正好变成右图红色正方形的面积！' },
+        ]
+      },
+      subZh: '右图每个红色正方形的面积就是误差平方——机器学习的目标，就是把所有面积缩到最小。',
+      subEn: 'Each glowing red square represents squared error — training shrinks their total area.',
+      challenge: '试着把直线稍微拉歪，观察误差正方形面积怎样急剧膨胀。',
+      controls: (box) => {
+        mkSlider(box, 'lin-w', '斜率 w', -0.2, 2.2, 0.02, Scenes.linearMSE.w, v => { Scenes.linearMSE.autoFit = false; Scenes.linearMSE.w = v; });
+        mkSlider(box, 'lin-b', '偏置 b', -0.5, 3.5, 0.05, Scenes.linearMSE.b, v => { Scenes.linearMSE.autoFit = false; Scenes.linearMSE.b = v; });
+        mkActionBtn(box, '一键最小化误差面积', () => { Scenes.linearMSE.setAutoFit(true); });
+      },
+      quiz: { q: '为什么误差要平方（画成正方形）？', opts: ['防止正负抵消，并重罚大误差', '单纯为了让公式看起来高级'], ans: 0, tip: '完全正确！正负误差如果不平方会相互抵消，显得好像没出错。' },
+    },
+    {
+      ch: 1, short: '神经元打分器', title: '神经元 = 加权打分器', scene: 'neuron', dur: 12,
+      summary: '真实世界有不止一个线索。把每个线索乘上对应的「重要程度权重」，全部加起来，就是单个神经元！',
+      analogy: '就像决定要不要带伞：乌云很重要（大权重），湿度中等，刮晴朗风反而降低带伞冲动（负权重）。',
+      formula: {
+        plain: '总分 = 每个线索 × 它的重要程度，全部加起来',
+        parts: [
+          { t: 'z', c: C.w, d: '总得分：分数越高，神经元越倾向于给出「是」的信号。' },
+          { t: '=', plain: true },
+          { t: 'w · x', c: C.p, d: '点积（w₁x₁ + w₂x₂ + …）：把线索和对应权重两两相乘再求和。' },
+          { t: '+', plain: true },
+          { t: 'b', c: C.v, d: '偏置：你的谨慎程度（阈值），比如天生爱带伞的人 b 更高。' },
+        ]
+      },
+      subZh: '拨动三个因素的滑块，看能量光束如何把多个线索汇集成一个概率判断。',
+      subEn: 'A neuron is simply a weighted scorer turning multiple clues into a single decision.',
+      controls: (box) => {
+        ['乌云程度', '空气湿度', '晴朗风速'].forEach((nm, i) => {
+          mkSlider(box, `neu-x${i}`, nm, 0, 1, 0.05, Scenes.neuron.x[i], v => { Scenes.neuron.x[i] = v; });
+        });
+        mkSlider(box, 'neu-b', '谨慎偏置 b', -2.5, 1.5, 0.1, Scenes.neuron.b, v => { Scenes.neuron.b = v; });
+      },
+    },
+    {
+      ch: 2, short: '导数=坡度', title: '导数 = 脚下的瞬时坡度', scene: 'derivative', dur: 12,
+      summary: '不知道往哪边调参数？只要量一下误差曲线「有多陡、朝哪边倾斜」。这就是导数。',
+      analogy: '割线（两点连线）在步距 Δx 无限缩小时，就会变成紧贴曲线的切线——它的斜率就是导数。',
+      formula: {
+        plain: '坡度 ≈ 高度变化 ÷ 水平跨度',
+        parts: [
+          { t: "f'(x)", c: C.w, d: '导数：x 这一点上切线的陡峭程度。正=上坡，负=下坡。' },
+          { t: '≈', plain: true },
+          { t: 'Δy', c: C.m, d: '高度变化 f(x+Δx) − f(x)。' },
+          { t: '÷', plain: true },
+          { t: 'Δx', c: C.p, d: '往前试探的小步幅，越接近 0 算出的坡度越精确。' },
+        ]
+      },
+      subZh: '拖动 Δx 滑块把它缩向 0.05，亲眼看见割线如何一点点贴合成瞬时切线。',
+      subEn: 'Shrink Δx toward zero and watch the secant line settle onto the exact tangent slope.',
+      challenge: '把 Δx 拉到最小，再拖动 x 经过谷底——看看导数什么时候刚好变成 0？',
+      controls: (box) => {
+        mkSlider(box, 'drv-x', '当前位置 x', -2.0, 2.0, 0.05, Scenes.derivative.x, v => { Scenes.derivative.x = v; });
+        mkSlider(box, 'drv-dx', '试探步距 Δx', 0.05, 1.3, 0.05, Scenes.derivative.dx, v => { Scenes.derivative.dx = v; });
+      },
+    },
+    {
+      ch: 2, short: '梯度下降', title: '梯度下降：蒙眼下山三步曲', scene: 'gradStep', dur: 12,
+      summary: '量好脚下坡度后，只要反着坡度方向（下坡）迈一小步，重复很多次就能走进谷底。',
+      analogy: '坡度是正的（右边高），减去一个正数就往左走；坡度越陡，这一步迈得越干脆。',
+      formula: {
+        plain: '新位置 = 当前位置 − 步长 × 脚下坡度',
+        parts: [
+          { t: 'w ←', c: C.p, d: '更新后的新参数值。' },
+          { t: 'w', c: C.p, d: '更新前的当前参数值。' },
+          { t: '−', c: C.r, d: '减号代表「反着上坡走」，也就是永远朝下坡走！' },
+          { t: 'η', c: C.w, d: '学习率（Learning Rate）：控制每次迈多大的步子。' },
+          { t: '∂L/∂w', c: C.m, d: '误差对参数的导数（梯度）：脚下的坡度。' },
+        ]
+      },
+      subZh: '点击「走一步」慢慢拆解公式，亲眼看光球如何一步步精准跳进谷底。',
+      subEn: 'Step opposite the slope, scaled by learning rate η, until loss settles at the bottom.',
+      controls: (box) => {
+        mkSlider(box, 'gd-lr', '学习率 η', 0.05, 1.05, 0.02, Scenes.gradStep.lr, v => { Scenes.gradStep.lr = v; });
+        mkBtnRow(box, [
+          ['走 1 步', () => Scenes.gradStep.takeStep()],
+          ['连走 10 步', () => { for (let i = 0; i < 10; i++) Scenes.gradStep.takeStep(); }],
+          ['重置', () => Scenes.gradStep.reset()],
+        ]);
+      },
+    },
+    {
+      ch: 2, short: '学习率 3D', title: '学习率 η：三路对比与余弦退火', scene: 'lrGallery', dur: 14,
+      enter: () => { Scenes.lrGallery.reset(); },
+      summary: '学习率是训练中最敏感的旋钮：太小走不动，太大反复撞墙爆炸。大模型标配「先热身、再余弦减速」。',
+      analogy: '就像开车进车库：高速路上开得快，快到车位时必须慢慢踩刹车才能精准停稳。',
+      formula: {
+        plain: '前期 Warmup 预热 → 后期按余弦曲线平滑降速',
+        parts: [
+          { t: 'η(t)', c: C.w, d: '随训练步数 t 动态变化的学习率。' },
+          { t: '=', plain: true },
+          { t: 'ηₘᵢₙ + ½(ηₘₐₓ−ηₘᵢₙ)', c: C.p, d: '在最小和最大学习率之间平稳过渡。' },
+          { t: '(1+cos(π·t/T))', c: C.m, d: '余弦曲线形状：开头平缓大步，结尾温柔刹车。' },
+        ]
+      },
+      subZh: '横向三联 3D 能量谷清晰对比三种命运：蓝线龟速、绿线丝滑落地、红线撞壁溅射火花。',
+      subEn: 'Too small crawls, sweet spot glides in, too large explodes with sparks.',
+      controls: (box) => {
+        mkBtnGroup(box, [['race','三路 3D 对比'],['sched','Warmup+余弦退火']], () => Scenes.lrGallery.sub, v => { Scenes.lrGallery.sub = v; Scenes.lrGallery.reset(); });
+        mkSlider(box, 'lr-custom', '中间舞台 η', 0.05, 1.05, 0.02, Scenes.lrGallery.customLR, v => { Scenes.lrGallery.customLR = v; Scenes.lrGallery.reset(); });
+        mkActionBtn(box, '重新投放光球', () => Scenes.lrGallery.reset());
+      },
+    },
+    {
+      ch: 2, short: '反向传播', title: '链式法则与反向传播', scene: 'backprop', dur: 13,
+      summary: '深层网络有几十亿个参数，出错后谁该背锅？反向传播从误差出发，按链式法则把责任逐层倒推。',
+      analogy: '像接力赛复盘：如果成绩慢了，先看最后一棒，再按贡献比例一路倒查回第一棒。',
+      formula: {
+        plain: '前层责任 = 误差坡度 × 后层权重 × 当前输入',
+        parts: [
+          { t: '∂L/∂w₁', c: C.r, d: '第一层权重 w₁ 对最终误差应该负多少责任。' },
+          { t: '=', plain: true },
+          { t: '∂L/∂ŷ', c: C.w, d: '输出值和真实答案之间差了多少。' },
+          { t: '×', plain: true },
+          { t: '∂ŷ/∂h', c: C.m, d: '中间层 h 放大了多少倍（这里就是 w₂）。' },
+          { t: '×', plain: true },
+          { t: '∂h/∂w₁', c: C.p, d: '输入 x 贡献了多少。' },
+        ]
+      },
+      subZh: '切换「前向计算」和「反向传播」，看绿色与赤红光流如何一去一回完成一次学习。',
+      subEn: 'Forward computes predictions left-to-right; backprop assigns blame right-to-left.',
+      controls: (box) => {
+        mkBtnGroup(box, [['fwd','→ 前向计算'],['bwd','← 反向传播']], () => Scenes.backprop.dir, v => { Scenes.backprop.dir = v; });
+        mkSlider(box, 'bp-w1', '权重 w₁', 0.1, 2.0, 0.1, Scenes.backprop.w1, v => { Scenes.backprop.w1 = v; });
+        mkSlider(box, 'bp-w2', '权重 w₂', 0.1, 2.5, 0.1, Scenes.backprop.w2, v => { Scenes.backprop.w2 = v; });
+      },
+      quiz: { q: '反向传播是按什么顺序传递误差信号的？', opts: ['从输入层到输出层', '从输出误差倒推回每一层'], ans: 1, tip: '答对了！「反向」正是从最后的误差往回逐层分摊责任。' },
+    },
+    {
+      ch: 3, short: '为何要弯曲', title: '没有激活函数，100层也是直线', scene: 'linearVsCurve', dur: 11,
+      summary: '直线套直线永远还是直线。必须每层加上一个「非线性弯曲开关」，神经网络才能拟合复杂世界。',
+      analogy: '就像折纸：把纸平铺叠十张还是平的；只有折出弯角，才能折出千变万化的千纸鹤。',
+      subZh: '左边叠加多少层纯直线都无法弯曲；右边加上非线性激活，立刻能折出丰富的波形。',
+      subEn: 'Stacking linear layers stays a single straight line — nonlinearity unlocks depth.',
+      controls: (box) => {
+        mkSlider(box, 'lvc-n', '堆叠层数', 1, 6, 1, Scenes.linearVsCurve.layers, v => { Scenes.linearVsCurve.layers = Math.round(v); });
+        mkToggleBtn(box, () => Scenes.linearVsCurve.bend, '右侧开启弯曲开关', on => { Scenes.linearVsCurve.bend = on; });
+      },
+    },
+    {
+      ch: 3, short: '激活函数展厅', title: '激活函数 3D 光流展厅', scene: 'activations3D', dur: 15,
+      summary: '不同时代发明了不同的弯曲开关。观察光子的速度与亮度——斜率越平缓，学习信号越微弱。',
+      analogy: 'Sigmoid 容易在两端「失声」；ReLU 干脆利落但负数「休眠」；Swish/GELU 是大模型时代的丝滑开关。',
+      formula: {
+        plain: '虚线与光子亮度 = 局部导数 f′(x)（信号能传多强）',
+        parts: [
+          { t: 'Swish', c: C.w, d: 'x·σ(x)：自门控光滑曲线，负区微弱下潜保留呼吸。' },
+          { t: 'GELU', c: C.p, d: 'x·Φ(x)：按高斯概率放行，GPT/BERT 的心脏。' },
+          { t: 'ReLU', c: C.r, d: 'max(0, x)：正区恒定放行，负区归零（死神经元）。' },
+          { t: 'Sigmoid', c: C.v, d: '1/(1+e⁻ˣ)：压进 0~1，但两端太平易梯度消失。' },
+        ]
+      },
+      subZh: '点击切换 10 种激活函数，在 3D 丝带上亲眼见证「梯度消失」与「死神经元」。',
+      subEn: 'Photons brighten with slope — watch vanishing gradients dim in saturated tails.',
+      controls: (box) => {
+        mkBtnGroup(box, ACTIVATIONS.map((a, i) => [i, a.name.split(' ')[0]]), () => Scenes.activations3D.curIdx, i => Scenes.activations3D.select(Number(i)));
+        mkSlider(box, 'act-px', '手动探针 x', -4.2, 4.2, 0.1, Scenes.activations3D.probeX, v => { Scenes.activations3D.probeAuto = false; Scenes.activations3D.probeX = v; });
+      },
+    },
+    {
+      ch: 4, short: '损失地形', title: '什么是「误差山谷」？', scene: 'optimizers3D', dur: 12,
+      enter: () => { Scenes.optimizers3D.showRunners = false; },
+      summary: '同时有两个参数时，误差就不再是平面曲线，而是一座高低起伏的 3D 山谷。最低处就是最好答案。',
+      analogy: '山峰越高代表错得越离谱，绿色光点就是最理想的谷底答案。',
+      subZh: '当参数从 1 个变成几亿个，学习就是在连绵起伏的高维山脉里寻找最低谷。',
+      subEn: 'With multiple parameters, error becomes a rolling 3D landscape of peaks and valleys.',
+      controls: (box) => {
+        mkBtnGroup(box, LANDSCAPES.map((L, i) => [i, L.name]), () => Scenes.optimizers3D.landIdx, i => Scenes.optimizers3D.load(Number(i)));
+      },
+    },
+    {
+      ch: 4, short: '6大优化器竞速', title: '六大优化器 3D 竞速', scene: 'optimizers3D', dur: 14,
+      enter: () => { Scenes.optimizers3D.showRunners = true; Scenes.optimizers3D.load(0); },
+      summary: '同样蒙眼下山，策略天差地别：SGD 只看脚下容易反弹；Adam 兼顾惯性与坡度历史，又快又稳。',
+      formula: {
+        plain: 'Adam = 记住运动惯性（一阶矩） + 自动调节步幅（二阶矩）',
+        parts: [
+          { t: 'mₜ', c: C.w, d: '一阶动量：记住之前滑行的惯性方向，冲过小坑。' },
+          { t: 'vₜ', c: C.p, d: '二阶均方：记住哪些方向太陡，自动把那边的步子变小。' },
+          { t: 'm̂ₜ / (√v̂ₜ + ε)', c: C.m, d: '惯性方向 ÷ 陡峭度 = 既稳又准的黄金步伐！' },
+        ]
+      },
+      subZh: '六颗彗星从同一山脊出发：观察红色 SGD 左右反弹，绿色 Adam 丝滑沿谷底领跑。',
+      subEn: 'SGD bounces off canyon walls while Adam blends momentum and adaptive scaling.',
+      controls: (box) => {
+        mkBtnGroup(box, LANDSCAPES.map((L, i) => [i, L.name]), () => Scenes.optimizers3D.landIdx, i => Scenes.optimizers3D.load(Number(i)));
+        mkActionBtn(box, '重新空投竞速', () => { const L = LANDSCAPES[Scenes.optimizers3D.landIdx]; Scenes.optimizers3D.spawn(L.start[0], L.start[1]); });
+        mkBtnGroup(box, OPTIMIZERS.map((o, i) => [i, o.name]), () => -1, i => { OPTIMIZERS[i].on = !OPTIMIZERS[i].on; });
+      },
+      quiz: { q: '为什么 Adam 在大多数场景比 SGD 更好用？', opts: ['它把惯性和自适应步幅结合在了一起', '它完全不需要计算梯度'], ans: 0, tip: '完全正确！惯性防止走弯路，自适应步幅防止陡坡撞壁。' },
+    },
+    {
+      ch: 5, short: '活的神经网络', title: '实训：解开纠缠双螺旋', scene: 'liveMLP', dur: 14,
+      enter: () => { Scenes.liveMLP.reset(); },
+      summary: '把激活函数与优化器组合起来，纯代码神经网络正在你眼前实时反向传播、扭转空间切分红蓝点。',
+      formula: {
+        plain: '深度网络 = 一层层「乘权重 + 加偏置 + 弯曲激活」套娃',
+        parts: [
+          { t: 'W₁, W₂, W₃', c: C.p, d: '三层权重矩阵，相当于三道逐步塑形空间的魔法。' },
+          { t: 'f(·)', c: C.w, d: '激活函数（左侧 Swish，右侧 Sigmoid）。' },
+          { t: 'σ(·)', c: C.m, d: '最后一层压成 0~1 的分类概率。' },
+        ]
+      },
+      subZh: '相同起点、相同数据：左侧 Swish+Adam 轻松切开双螺旋，右侧 Sigmoid+SGD 苦苦挣扎。',
+      subEn: 'Same starting weights, same spiral — witness the real power of modern choices.',
+      controls: (box) => {
+        mkBtnGroup(box, [['spiral','双螺旋'],['circle','同心环'],['xor','四象限']], () => Scenes.liveMLP.ds, v => { Scenes.liveMLP.ds = v; Scenes.liveMLP.reset(); });
+        mkToggleBtn(box, () => Scenes.liveMLP.duel, '对照双屏对比', on => { Scenes.liveMLP.duel = on; Scenes.liveMLP.reset(); });
+        mkActionBtn(box, '重新从零训练', () => Scenes.liveMLP.reset());
+      },
+    },
+    {
+      ch: 5, short: '过拟合与L2', title: '过拟合：死记硬背 vs 举一反三', scene: 'overfit3D', dur: 14,
+      summary: '模型太复杂就会把练习题的噪声也背下来，遇到新考题反而考砸。L2 正则化像轻踩刹车把曲线拉平。',
+      formula: {
+        plain: '总误差 = 做错题的惩罚 + 曲线太狂躁的惩罚',
+        parts: [
+          { t: 'L_data', c: C.p, d: '数据误差：拟合训练点的程度。' },
+          { t: '+', plain: true },
+          { t: 'λ', c: C.w, d: '刹车力度：λ 越大，曲线越平滑温和。' },
+          { t: 'Σ w²', c: C.r, d: '权重平方和：限制参数别长得过大、曲线别剧烈扭曲。' },
+        ]
+      },
+      subZh: '把阶数拖到 10 触发赤红误差光幕，再打开 L2 正则化看看曲线如何温柔平复。',
+      subEn: 'Crank complexity to 10 to trigger overfitting, then tame it with L2 regularization.',
+      controls: (box) => {
+        mkSlider(box, 'of-deg', '模型复杂度（阶数）', 1, 10, 1, Scenes.overfit3D.degree, v => Scenes.overfit3D.setDeg(Math.round(v)));
+        mkToggleBtn(box, () => Scenes.overfit3D.useL2, '开启 L2 正则化刹车', on => Scenes.overfit3D.setDeg(Scenes.overfit3D.degree, on));
+        mkActionBtn(box, '换一批随机考题', () => { Scenes.overfit3D.seed = (Scenes.overfit3D.seed + 31) % 9999; Scenes.overfit3D.resample(); });
+      },
+    },
+    {
+      ch: 5, short: 'Dropout与BN', title: '两大稳定器：Dropout 与 BatchNorm', scene: 'stabilizers', dur: 12,
+      summary: 'Dropout 在训练时随机让部分神经元「轮休」，防止过度依赖单个学霸；BatchNorm 把每层分数拉回统一尺子。',
+      formula: {
+        plain: '标准化数值 = (原值 − 平均值) ÷ 波动宽度',
+        parts: [
+          { t: 'x − μ', c: C.p, d: '减去本批数据的平均值 μ，让中心移回 0。' },
+          { t: '÷', plain: true },
+          { t: '√(σ² + ε)', c: C.m, d: '除以标准差 σ（ε 防止除以 0），把宽度统一缩放到 1。' },
+        ]
+      },
+      subZh: '左边神经元随机熄灭重连，右边散点被 BatchNorm 一键拉回干净的标准圆环。',
+      subEn: 'Dropout builds resilient teams; BatchNorm keeps every layer nicely scaled.',
+      controls: (box) => {
+        mkSlider(box, 'dr-rate', 'Dropout 熄灭比例', 0, 0.7, 0.1, Scenes.stabilizers.dropRate, v => { Scenes.stabilizers.dropRate = v; });
+        mkToggleBtn(box, () => Scenes.stabilizers.bnOn, '开启 BatchNorm 标准化', on => { Scenes.stabilizers.bnOn = on; });
+      },
+    },
+    {
+      ch: 6, short: '图像=数字矩阵', title: '电脑眼里没有猫，只有数字', scene: 'pixelCanvas', dur: 12,
+      summary: '任何照片放大到极致，都是一格格亮度数字（0 代表全黑，255 代表纯白）。',
+      subZh: '直接在左边的画板上拖动鼠标涂鸦，右边 0~255 的数字矩阵会实时跟着亮起来。',
+      subEn: 'Draw right on the grid — every pixel is literally just a brightness number.',
+      challenge: '试着清空画板自己写一个数字或画一个笑脸，看电脑眼里长什么样！',
+      controls: (box) => {
+        mkBtnGroup(box, [['cat','小猫'],['smile','笑脸'],['seven','数字 7']], () => '', v => Scenes.pixelCanvas.loadPreset(v));
+        mkActionBtn(box, '清空画板', () => Scenes.pixelCanvas.clear());
+      },
+    },
+    {
+      ch: 6, short: '卷积与池化', title: '3D 卷积扫图与最大池化', scene: 'convPool', dur: 14,
+      summary: '卷积核是一个 3×3 的「特征放大镜」，滑动乘加找出竖边、横边与轮廓；池化则把画面压缩保留精华。',
+      formula: {
+        plain: '新格子 = 对应 3×3 像素 × 放大镜权重，全部相加',
+        parts: [
+          { t: 'Y(i,j)', c: C.p, d: '右侧特征图上的新亮度值。' },
+          { t: 'Σ', plain: true },
+          { t: 'K(u,v)', c: C.w, d: '悬浮 3×3 卷积核里的数字权重。' },
+          { t: 'I(i+u,j+v)', c: C.m, d: '原图窗口下对应的像素亮度。' },
+        ]
+      },
+      subZh: '切换不同卷积核看看边缘怎么亮起，再切到「最大池化」看画面如何瘦身 4 倍。',
+      subEn: 'Sliding 3×3 kernels detect edges; 2×2 max pooling keeps the strongest clues.',
+      controls: (box) => {
+        mkBtnGroup(box, [['conv','3D 卷积扫图'],['pool','2×2 最大池化']], () => Scenes.convPool.sub, v => { Scenes.convPool.sub = v; Scenes.convPool.scanPos = 0; });
+        mkBtnGroup(box, [['sobelX','竖边'],['sobelY','横边'],['laplace','轮廓'],['sharpen','锐化'],['blur','模糊']], () => Scenes.convPool.kernelId, v => Scenes.convPool.setKernel(v));
+      },
+    },
+    {
+      ch: 6, short: '视觉金字塔', title: '从像素到识别：CNN 与 ViT', scene: 'visionPyramid', dur: 12,
+      summary: '传统 CNN 用滑动小窗层层拼出「边缘→五官→物体」；现代 ViT 则把照片切成小块，直接全局互相沟通。',
+      subZh: '四片悬浮玻璃层层抽象，也可以一键切换到 ViT 看看切块全局注意力的视角。',
+      subEn: 'CNNs build hierarchies layer by layer; ViTs divide images into patches that attend globally.',
+      controls: (box) => {
+        mkBtnGroup(box, [['cnn','CNN 玻璃金字塔'],['vit','ViT 切块注意力']], () => Scenes.visionPyramid.mode, v => { Scenes.visionPyramid.mode = v; });
+      },
+      quiz: { q: '2×2 最大池化会让图片像素数量变成原来的多少？', opts: ['一半', '四分之一（宽和高各减半）'], ans: 1, tip: '漂亮！每 4 个格子只留 1 个最大值，计算量直接降到 1/4。' },
+    },
+    {
+      ch: 7, short: '词元与星云', title: '文字变数字：词元化与语义星云', scene: 'tokenGalaxy', dur: 13,
+      summary: '大模型不认汉字，而是先切分成词元（Token），再映射成高维坐标——意思越近的词在星空中越靠近。',
+      subZh: '在下方输入任意一句话实时拆解成彩色词元积木，同时欣赏三维语义星云的平行关系。',
+      subEn: 'Text splits into tokens and lands in semantic space where similar ideas cluster.',
+      controls: (box) => {
+        const inp = document.createElement('input');
+        inp.className = 'ctrl-input'; inp.value = Scenes.tokenGalaxy.text;
+        inp.placeholder = '输入任意句子试试切词…';
+        inp.oninput = () => Scenes.tokenGalaxy.setText(inp.value);
+        box.appendChild(inp);
+      },
+    },
+    {
+      ch: 7, short: '位置编码', title: '位置编码：顺序为什么很重要？', scene: 'posEncoding', dur: 12,
+      summary: 'Transformer 同时读入整句话，必须给每个位置贴上独一无二的「正弦/余弦波形身份证」，才分得清前后顺序。',
+      formula: {
+        plain: '用不同频率的波浪，给每个位置编码独一无二的指纹',
+        parts: [
+          { t: 'PE', c: C.p, d: '位置编码向量，直接加在每个词的坐标上。' },
+          { t: 'pos', c: C.w, d: '这个词在句子里的序号（第 0、1、2…个词）。' },
+          { t: 'sin / cos', c: C.m, d: '不同快慢的正弦/余弦波，组合成永不撞号的指纹。' },
+        ]
+      },
+      subZh: '点击交换「小狗」和「小猫」，词语没变，但它们身上的位置波形身份彻底互换了。',
+      subEn: 'Without positional sine waves, “dog chases cat” looks identical to “cat chases dog.”',
+      controls: (box) => {
+        mkActionBtn(box, '交换「小狗」与「小猫」位置', () => { Scenes.posEncoding.swapped = !Scenes.posEncoding.swapped; });
+      },
+    },
+    {
+      ch: 7, short: '自注意力 QKV', title: '自注意力与 Q / K / V 三剑客', scene: 'selfAttention', dur: 14,
+      summary: '每个词同时发出「找什么(Q)」、「我贴什么标签(K)」、「我带什么信息(V)」，通过打分匹配自动抓准上下文。',
+      formula: {
+        plain: '先用 Q 和 K 算出相关度百分比，再按比例取出 V 的意思',
+        parts: [
+          { t: 'Q', c: C.p, d: 'Query（查询）：比如「它」在问“我到底指谁？”' },
+          { t: 'Kᵀ', c: C.w, d: 'Key（标签）：每个词亮出标签，让 Q 计算匹配度。' },
+          { t: '√dₖ', c: C.r, d: '缩放因子：防止内积太大导致概率太极端。' },
+          { t: 'V', c: C.m, d: 'Value（内容）：按匹配度加权融合后，得到新语境语义。' },
+        ]
+      },
+      subZh: '点击画布上的任意词语！「它」和「软」会用金色光流直接锁定 50%+ 权重到「垫子」。',
+      subEn: 'Click any word — Q matches K to route V information across the glowing arcs.',
+      controls: (box) => {
+        mkBtnGroup(box, [[7,'聚焦「它」'],[9,'聚焦「软」'],[1,'聚焦「坐」'],[3,'聚焦「垫子」']], () => Scenes.selfAttention.focusTok, i => { Scenes.selfAttention.focusTok = Number(i); });
+      },
+    },
+    {
+      ch: 7, short: '温度与全流程', title: '下一个词、温度与大模型全流程', scene: 'llmSampler', dur: 14,
+      summary: '输出端给出所有候选词的概率，温度 T 控制大胆程度。再经「预训练 → 指令微调 → RLHF」三步，大模型才变得聪明又得体。',
+      formula: {
+        plain: '概率分布 = 把打分除以温度 T 后再归一化成百分比',
+        parts: [
+          { t: 'pᵢ', c: C.m, d: '第 i 个候选词被抽中的最终概率。' },
+          { t: 'zᵢ', c: C.p, d: '模型给这个词打出的原始得分（logit）。' },
+          { t: 'T', c: C.w, d: '温度：T 越小越保守严谨；T 越大越天马行空有创意（但也更易胡说/幻觉）。' },
+        ]
+      },
+      subZh: '拖动温度滑块再点「抽一次词」。这就是 AI 一边猜词接龙、一边涌现智慧的全部底层秘密！',
+      subEn: 'Temperature shapes creativity — and explains why probabilistic LLMs can hallucinate.',
+      controls: (box) => {
+        mkSlider(box, 'llm-t', '温度 Temperature T', 0.2, 2.0, 0.05, Scenes.llmSampler.temp, v => { Scenes.llmSampler.temp = v; });
+        mkActionBtn(box, '随机抽一个下一个词', () => Scenes.llmSampler.sampleOnce());
+      },
+      quiz: { q: '把温度 T 调得很高（如 1.9），回答会怎样？', opts: ['更加严谨、每次几乎一样', '更发散有创意，但也更容易跑偏'], ans: 1, tip: '恭喜通关全书！高温拉平概率分布，让小众词也有机会被抽中。' },
+    },
+  ];
+
+  // Control builder helpers
+  function mkSlider(parent, id, label, min, max, step, val, onChange) {
+    const row = document.createElement('div'); row.className = 'ctrl-row';
+    const lbl = document.createElement('div'); lbl.className = 'ctrl-label';
+    const nm = document.createElement('span'); nm.textContent = label;
+    const vb = document.createElement('b'); vb.className = 'mono'; vb.id = `val-${id}`; vb.textContent = Number(val).toFixed(step >= 1 ? 0 : 2);
+    lbl.append(nm, vb);
+    const inp = document.createElement('input'); inp.type = 'range'; inp.id = `ctrl-${id}`; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    inp.oninput = () => { const nv = Number(inp.value); vb.textContent = nv.toFixed(step >= 1 ? 0 : 2); onChange(nv); };
+    row.append(lbl, inp); parent.appendChild(row);
+  }
+  function mkBtnGroup(parent, items, getCur, onPick) {
+    const grp = document.createElement('div'); grp.className = 'ctrl-btn-group';
+    const btns = items.map(([val, text]) => {
+      const b = document.createElement('button'); b.className = 'ctrl-btn'; b.textContent = text;
+      if (String(getCur()) === String(val)) b.classList.add('btn-active');
+      b.onclick = () => { onPick(val); btns.forEach((x, idx) => x.classList.toggle('btn-active', String(items[idx][0]) === String(val))); };
+      grp.appendChild(b); return b;
+    });
+    parent.appendChild(grp);
+  }
+  function mkBtnRow(parent, items) {
+    const grp = document.createElement('div'); grp.className = 'ctrl-btn-group';
+    items.forEach(([text, fn]) => { const b = document.createElement('button'); b.className = 'ctrl-btn'; b.textContent = text; b.onclick = fn; grp.appendChild(b); });
+    parent.appendChild(grp);
+  }
+  function mkActionBtn(parent, text, fn) { mkBtnRow(parent, [[text, fn]]); }
+  function mkToggleBtn(parent, getOn, text, onToggle) {
+    const b = document.createElement('button'); b.className = 'ctrl-btn'; b.textContent = text;
+    const sync = () => b.classList.toggle('btn-active', !!getOn());
+    sync(); b.onclick = () => { onToggle(!getOn()); sync(); };
+    parent.appendChild(b);
+  }
+
+  const GLOSSARY = [
+    ['机器学习 (ML)', '不靠人写死规则，而是让电脑通过大量数据例子自己总结规律。'],
+    ['权重 (w) 与偏置 (b)', '权重代表每个线索的重要性，偏置代表起步基准或判断门槛。'],
+    ['损失函数 / MSE', '用来给 AI「猜得有多偏」打分的尺子，数值越小越好。'],
+    ['导数 / 梯度', '误差曲线上某点的瞬时坡度，告诉 AI 往哪边调整参数能降低误差。'],
+    ['梯度下降', '沿着下坡方向一步步微调参数、直到走进误差最低谷的过程。'],
+    ['学习率 (η)', '每一步下山迈多大的步子。太小走不动，太大反弹发散。'],
+    ['余弦退火', '前期热身探索，后期按余弦曲线优雅降速停进谷底。'],
+    ['反向传播', '算出误差后，用链式法则从输出端倒推回每一层计算责任。'],
+    ['激活函数', '神经元里的非线性弯曲开关，没有它多层网络只是一条直线。'],
+    ['梯度消失', '曲线两端太平坦导致导数趋零，学习信号传不动。'],
+    ['优化器 (Adam/SGD)', '具体的下山策略，Adam 同时利用惯性和自适应步幅。'],
+    ['过拟合 / 泛化', '死记练习题叫过拟合，对没见过的新考题也准叫泛化。'],
+    ['L2 正则化', '给模型轻踩刹车，避免曲线剧烈扭曲背下噪声。'],
+    ['Dropout / BatchNorm', 'Dropout 随机休眠防偏科；BatchNorm 统一每层数值尺子。'],
+    ['卷积核 (Kernel)', '滑动的 3×3 特征放大镜，通过乘加提取边缘和轮廓。'],
+    ['池化 (Pooling)', '保留窗口内最显眼数值，压缩尺寸并加快运算。'],
+    ['词元与嵌入', '文字切成 Token 积木，再映射成意思相近就靠近的向量坐标。'],
+    ['自注意力 / QKV', '通过查询 Q 匹配标签 K 并提取内容 V，让词与词互通语境。'],
+    ['温度 (T)', '控制采样随机性：低温严谨保守，高温发散有创意（易幻觉）。'],
+    ['RLHF / 指令微调', '在海量接龙预训练之后，教大模型听懂问题并给出得体可靠回答。'],
+  ];
+
+  window.Atlas.CHAPTERS = CHAPTERS;
+  window.Atlas.PAGES = PAGES;
+  window.Atlas.GLOSSARY = GLOSSARY;
+})();
+
+</script>
+  <script>
+  (() => {
+    'use strict';
+    const { clamp, Palette, getStageRect, AudioEngine, Voice, Scenes, CHAPTERS, PAGES, GLOSSARY } = window.Atlas;
+
+    // Initialize stateful scenes
+    Object.values(Scenes).forEach(s => { if (typeof s.init === 'function') s.init(); });
+
+    const PROG_KEY = 'ai_atlas_done_v1';
+    let doneSet = new Set();
+    try { const raw = JSON.parse(localStorage.getItem(PROG_KEY) || '[]'); if (Array.isArray(raw)) doneSet = new Set(raw); } catch (_) {}
+    function markDone(i) {
+      doneSet.add(i);
+      try { localStorage.setItem(PROG_KEY, JSON.stringify([...doneSet])); } catch (_) {}
+    }
+
+    let curIdx = 0;
+    let filmMode = false;
+    let playing = false;
+    let showSubs = true;
+    let panelOpen = true;
+    let pageElapsed = 0;
+    let curtainTimer = null;
+
+    const canvas = document.getElementById('stage'), ctx = canvas.getContext('2d');
+    let viewW = 1200, viewH = 800;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth; viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+
+    function buildTimeline() {
+      const tr = document.getElementById('timeline-track'); tr.innerHTML = '';
+      PAGES.forEach((p, i) => {
+        const seg = document.createElement('div');
+        seg.className = 'pg-seg' + (i > 0 && p.ch !== PAGES[i - 1].ch ? ' ch-start' : '');
+        seg.innerHTML = `<div class="pg-bar"><div class="pg-fill"></div></div><div class="pg-tip glass-pill">${String(i + 1).padStart(2, '0')} · ${p.short}</div>`;
+        seg.onclick = () => goPage(i);
+        tr.appendChild(seg);
+      });
+    }
+
+    function renderDirectory() {
+      const wrap = document.getElementById('dir-chapters'); wrap.innerHTML = '';
+      document.getElementById('progress-badge').textContent = `已学 ${doneSet.size} / ${PAGES.length}`;
+      CHAPTERS.forEach(ch => {
+        const card = document.createElement('div'); card.className = 'dir-ch';
+        card.innerHTML = `<div class="dir-ch-title">${ch.title}</div>`;
+        PAGES.forEach((p, idx) => {
+          if (p.ch !== ch.id) return;
+          const b = document.createElement('button');
+          b.className = 'dir-item' + (idx === curIdx ? ' cur' : '');
+          const dotCls = idx === curIdx ? 'cur' : (doneSet.has(idx) ? 'done' : '');
+          b.innerHTML = `<span><span class="mono" style="opacity:0.6;margin-right:5px">${String(idx + 1).padStart(2, '0')}</span>${p.short}</span><span class="dir-dot ${dotCls}"></span>`;
+          b.onclick = () => { document.getElementById('dir-modal').classList.add('hidden'); goPage(idx); };
+          card.appendChild(b);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderGlossary(q = '') {
+      const grid = document.getElementById('glossary-grid'); grid.innerHTML = '';
+      const kw = q.trim().toLowerCase();
+      GLOSSARY.filter(([k, v]) => !kw || k.toLowerCase().includes(kw) || v.toLowerCase().includes(kw)).forEach(([k, v]) => {
+        const d = document.createElement('div'); d.className = 'g-item';
+        d.innerHTML = `<b>${k}</b><br/><span>${v}</span>`;
+        grid.appendChild(d);
+      });
+    }
+
+    function setPlaying(on) {
+      playing = on;
+      document.getElementById('icon-play').classList.toggle('hidden', on);
+      document.getElementById('icon-pause').classList.toggle('hidden', !on);
+      if (on && Voice.enabled) Voice.speak(PAGES[curIdx].subZh, true);
+      if (!on) Voice.stop();
+    }
+
+    function goPage(idx, instant = false) {
+      idx = clamp(idx, 0, PAGES.length - 1);
+      const apply = () => {
+        curIdx = idx; pageElapsed = 0; Voice.grace = 0; markDone(idx);
+        const pg = PAGES[idx];
+        if (typeof pg.enter === 'function') pg.enter();
+
+        document.getElementById('hdr-page').textContent = `${String(idx + 1).padStart(2, '0')} / ${PAGES.length} · ${pg.short}`;
+        document.getElementById('lp-kicker').textContent = `${CHAPTERS[pg.ch].title}  ·  PAGE ${String(idx + 1).padStart(2, '0')}`;
+        document.getElementById('lp-title').textContent = pg.title;
+        document.getElementById('lp-summary').textContent = pg.summary;
+
+        const ana = document.getElementById('lp-analogy');
+        if (pg.analogy) { ana.textContent = `💡 ${pg.analogy}`; ana.classList.remove('hidden'); } else ana.classList.add('hidden');
+
+        // 3-Layer Formula Translator
+        const fBox = document.getElementById('lp-formula'), fExpr = document.getElementById('formula-expr'), fExp = document.getElementById('formula-explain');
+        if (pg.formula) {
+          document.getElementById('formula-plain').textContent = pg.formula.plain;
+          fExpr.innerHTML = ''; fExp.classList.add('hidden');
+          const toks = [];
+          pg.formula.parts.forEach(part => {
+            if (part.plain) {
+              const sp = document.createElement('span'); sp.className = 'sym-plain'; sp.textContent = part.t; fExpr.appendChild(sp);
+            } else {
+              const btn = document.createElement('button'); btn.className = 'sym-tok'; btn.textContent = part.t;
+              btn.style.color = part.c; btn.style.background = `color-mix(in srgb, ${part.c} 14%, transparent)`;
+              btn.onclick = () => {
+                toks.forEach(x => x.classList.remove('active'));
+                btn.classList.add('active');
+                fExp.textContent = part.d; fExp.classList.remove('hidden');
+              };
+              toks.push(btn); fExpr.appendChild(btn);
+            }
+          });
+          // Auto-show first symbol tip softly
+          if (toks[0]) toks[0].click();
+          fBox.classList.remove('hidden');
+        } else fBox.classList.add('hidden');
+
+        // Interactive Controls
+        const cBox = document.getElementById('page-controls'); cBox.innerHTML = '';
+        if (typeof pg.controls === 'function') pg.controls(cBox);
+
+        // Challenge
+        const chBox = document.getElementById('lp-challenge');
+        if (pg.challenge) { chBox.innerHTML = `<b>动手试一试：</b>${pg.challenge}`; chBox.classList.remove('hidden'); } else chBox.classList.add('hidden');
+
+        // Quick Quiz
+        const qBox = document.getElementById('lp-quiz'); qBox.innerHTML = '';
+        if (pg.quiz) {
+          const qt = document.createElement('div'); qt.style.fontWeight = '600'; qt.textContent = `小测：${pg.quiz.q}`; qBox.appendChild(qt);
+          const tip = document.createElement('div'); tip.style.color = 'var(--mint)'; tip.className = 'hidden'; tip.textContent = pg.quiz.tip;
+          pg.quiz.opts.forEach((opt, oi) => {
+            const ob = document.createElement('button'); ob.className = 'quiz-opt'; ob.textContent = opt;
+            ob.onclick = () => {
+              const right = oi === pg.quiz.ans;
+              ob.classList.add(right ? 'right' : 'wrong');
+              if (right) { tip.classList.remove('hidden'); AudioEngine.chime(5, 0.08, 1.2); }
+            };
+            qBox.appendChild(ob);
+          });
+          qBox.appendChild(tip);
+          qBox.classList.remove('hidden');
+        } else qBox.classList.add('hidden');
+
+        // Subtitles + Voice
+        document.getElementById('sub-zh').textContent = pg.subZh;
+        document.getElementById('sub-en').textContent = pg.subEn;
+        document.getElementById('subtitle-wrap').classList.toggle('hidden-sub', !showSubs);
+        if (Voice.enabled && (playing || filmMode)) Voice.speak(pg.subZh, true);
+        else Voice.stop();
+
+        // Timeline highlights
+        document.querySelectorAll('.pg-seg').forEach((seg, i) => {
+          seg.classList.toggle('done', doneSet.has(i) && i !== idx);
+          seg.querySelector('.pg-fill').style.width = i < idx ? '100%' : (i === idx ? (playing ? '0%' : '100%') : '0%');
+        });
+      };
+
+      if (instant) apply();
+      else {
+        const c = document.getElementById('curtain'); c.style.opacity = '0.88';
+        clearTimeout(curtainTimer);
+        curtainTimer = setTimeout(() => { apply(); c.style.opacity = '0'; }, 190);
+      }
+    }
+
+    // Bind Header & Controls
+    document.getElementById('btn-prev').onclick = () => goPage(curIdx - 1);
+    document.getElementById('btn-next').onclick = () => goPage(curIdx + 1);
+    document.getElementById('btn-play').onclick = () => { setPlaying(!playing); };
+    document.getElementById('mode-read').onclick = () => {
+      filmMode = false; setPlaying(false);
+      document.getElementById('mode-read').classList.add('btn-active');
+      document.getElementById('mode-film').classList.remove('btn-active');
+    };
+    document.getElementById('mode-film').onclick = () => {
+      filmMode = true;
+      document.getElementById('mode-film').classList.add('btn-active');
+      document.getElementById('mode-read').classList.remove('btn-active');
+      setPlaying(true);
+    };
+    document.getElementById('btn-panel-toggle').onclick = () => {
+      panelOpen = !panelOpen;
+      document.getElementById('lesson-panel').classList.toggle('collapsed', !panelOpen);
+    };
+    document.getElementById('btn-sub').onclick = e => {
+      showSubs = !showSubs; e.currentTarget.classList.toggle('btn-active', showSubs);
+      document.getElementById('subtitle-wrap').classList.toggle('hidden-sub', !showSubs);
+    };
+    document.getElementById('btn-audio').onclick = () => AudioEngine.toggle();
+    document.getElementById('btn-voice').onclick = () => {
+      const on = Voice.toggle();
+      if (on) Voice.speak(PAGES[curIdx].subZh, true);
+    };
+    const vp = document.getElementById('voice-panel');
+    document.getElementById('btn-voice-cfg').onclick = e => { e.stopPropagation(); vp.classList.toggle('hidden'); };
+    document.addEventListener('click', e => { if (!vp.classList.contains('hidden') && !vp.contains(e.target) && e.target.id !== 'btn-voice-cfg') vp.classList.add('hidden'); });
+    document.getElementById('voice-select').onchange = e => { Voice.uri = e.target.value; if (Voice.enabled) Voice.speak('你好，欢迎来到 AI 原理图谱。', true); };
+    document.getElementById('voice-rate').oninput = e => { Voice.rate = Number(e.target.value); document.getElementById('voice-rate-val').textContent = `${Voice.rate.toFixed(2)}×`; };
+    document.getElementById('btn-voice-test').onclick = () => { Voice.enable(); Voice.speak('从一条直线到自注意力机制，每一步都可以亲手实验。', true); };
+    const toggleTheme = () => { const l = document.documentElement.classList.toggle('light'); document.getElementById('icon-theme').textContent = l ? '☾' : '☀'; Palette.refresh(); };
+    document.getElementById('btn-theme').onclick = toggleTheme;
+    document.getElementById('btn-fs').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+    const dirM = document.getElementById('dir-modal'), glM = document.getElementById('glossary-modal');
+    document.getElementById('btn-dir').onclick = () => { renderDirectory(); dirM.classList.toggle('hidden'); };
+    document.getElementById('btn-close-dir').onclick = () => dirM.classList.add('hidden');
+    dirM.onclick = e => { if (e.target === dirM) dirM.classList.add('hidden'); };
+    document.getElementById('btn-glossary').onclick = () => { renderGlossary(''); document.getElementById('glossary-search').value = ''; glM.classList.toggle('hidden'); };
+    document.getElementById('btn-close-glossary').onclick = () => glM.classList.add('hidden');
+    glM.onclick = e => { if (e.target === glM) glM.classList.add('hidden'); };
+    document.getElementById('glossary-search').oninput = e => renderGlossary(e.target.value);
+
+    // Canvas direct interactions (Pixel drawing, Self-Attention token click, Optimizer drop)
+    canvas.addEventListener('pointerdown', e => {
+      const sc = PAGES[curIdx].scene;
+      if (sc === 'pixelCanvas') { Scenes.pixelCanvas.drawing = true; Scenes.pixelCanvas.paintAt(e.clientX, e.clientY); }
+      else if (sc === 'selfAttention') Scenes.selfAttention.handleClick(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (PAGES[curIdx].scene === 'pixelCanvas' && Scenes.pixelCanvas.drawing) Scenes.pixelCanvas.paintAt(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => { Scenes.pixelCanvas.drawing = false; });
+
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'ArrowRight') goPage(curIdx + 1);
+      else if (e.key === 'ArrowLeft') goPage(curIdx - 1);
+      else if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+      else if (e.key.toLowerCase() === 'm') { renderDirectory(); dirM.classList.toggle('hidden'); }
+      else if (e.key.toLowerCase() === 'g') { renderGlossary(''); glM.classList.toggle('hidden'); }
+      else if (e.key === 'Escape') { dirM.classList.add('hidden'); glM.classList.add('hidden'); }
+      else if (e.key.toLowerCase() === 'v') { const on = Voice.toggle(); if (on) Voice.speak(PAGES[curIdx].subZh, true); }
+      else if (e.key.toLowerCase() === 'c') document.getElementById('btn-sub').click();
+      else if (e.key.toLowerCase() === 's') AudioEngine.toggle();
+      else if (e.key.toLowerCase() === 't') toggleTheme();
+      else if (e.key.toLowerCase() === 'h') document.getElementById('btn-panel-toggle').click();
+      else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
+    });
+
+    // Floating dust particles
+    const dust = Array.from({ length: 48 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 0.007, vy: -0.003 - Math.random() * 0.007, a: 0.14 + Math.random() * 0.30 }));
+
+    let lastT = performance.now();
+    function frame(now) {
+      const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+      const pg = PAGES[curIdx];
+      const sc = Scenes[pg.scene];
+
+      if (playing) {
+        pageElapsed += dt;
+        const fill = document.querySelectorAll('.pg-seg')[curIdx]?.querySelector('.pg-fill');
+        if (fill) fill.style.width = `${clamp((pageElapsed / pg.dur) * 100, 0, 100)}%`;
+        if (pageElapsed >= pg.dur) {
+          if (Voice.enabled && Voice.speaking && Voice.grace < 3.5) { pageElapsed = pg.dur; Voice.grace += dt; }
+          else { Voice.grace = 0; if (curIdx < PAGES.length - 1) goPage(curIdx + 1); else setPlaying(false); }
+        }
+      }
+
+      if (sc && typeof sc.step === 'function') sc.step(dt);
+
+      const P = Palette.P;
+      const bg = ctx.createRadialGradient(viewW * 0.55, viewH * 0.48, 0, viewW * 0.55, viewH * 0.48, Math.max(viewW, viewH) * 0.8);
+      bg.addColorStop(0, P.bg1); bg.addColorStop(1, P.bg0); ctx.fillStyle = bg; ctx.fillRect(0, 0, viewW, viewH);
+      ctx.fillStyle = Palette.isLight ? 'rgba(60,48,34,0.20)' : 'rgba(200,224,255,0.46)';
+      for (const m of dust) { m.x = (m.x + m.vx * dt + 1) % 1; m.y = (m.y + m.vy * dt + 1) % 1; ctx.globalAlpha = m.a; ctx.beginPath(); ctx.arc(m.x * viewW, m.y * viewH, m.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+
+      const rect = getStageRect(viewW, viewH, panelOpen);
+      if (sc && typeof sc.render === 'function') sc.render(ctx, viewW, viewH, rect);
+
+      requestAnimationFrame(frame);
+    }
+
+    Voice.init();
+    buildTimeline();
+    resize();
+    goPage(0, true);
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
+
